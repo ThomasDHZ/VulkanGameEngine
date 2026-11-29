@@ -166,6 +166,7 @@ private:
 	uint64 HashAssetKey(std::string_view key);
 
 public:
+	uint32		 MeshMemoryPoolId = UINT32_MAX;
 	Vector<Mesh> MeshList;
 
 	 uint						   CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());

@@ -145,6 +145,9 @@ private:
 
 	UnorderedMap<MemoryPoolTypes, MemoryPoolSubBufferHeader> MemorySubPoolHeader;
 
+	Vector<uint32>											 FreeMemoryPoolIds;
+	uint32													 GetNextMemoryPoolId();
+
 	void													 RefreshGpuHeaderCounts();
 	void													 UpdateMemoryPoolHeader(MemoryPoolTypes memoryPoolType, uint32 newPoolSize);
 	void													 ResizeMemoryPool(MemoryPoolTypes memoryPoolToUpdate, uint32 resizeCount);
@@ -165,6 +168,7 @@ public:
 	static constexpr uint32									 TextureCubeMapInitialCapacity = 128;
 
 	VulkanBoundDescriptorSet								 descripterPool;
+	UnorderedMap<uint32, MemoryPool>						 MemoryPoolMap;
 
 	uint32													 SceneDataBufferIndex = UINT32_MAX;
 	void*													 SceneDataPtr = nullptr;

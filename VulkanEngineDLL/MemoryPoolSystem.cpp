@@ -8,6 +8,9 @@ MemoryPoolSystem& memoryPoolSystem = MemoryPoolSystem::Get();
 
 void MemoryPoolSystem::StartUp()
 {
+    meshSystem.MeshMemoryPoolId = GetNextMemoryPoolId();
+    MemoryPoolMap[meshSystem.MeshMemoryPoolId] = MemoryPool(sizeof(MeshPropertiesStruct), 16, sizeof(GpuMemoryPoolHeader), 5, VkDescriptorType::VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, false);
+    
     std::cout << "MemoryPoolSystem::StartUp() started\n";
     for (int x = 0; x < static_cast<int>(MemoryPoolTypes::kEndofPool); x++)
     {
@@ -201,7 +204,8 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
             .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
             .pBindings = nullptr,
             .pImmutableSamplers = nullptr
-        }
+        },
+            MemoryPoolMap[meshSystem.MeshMemoryPoolId].MemoryPoolDescriptorSet()
     });
     descripterPool.BuildDescriptorSets();
     descripterPool.UpdateDataBufferDescriptorSet(memoryPoolSystem.SceneDataBufferIndex, SceneDataDescriptorBinding);
@@ -326,7 +330,7 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
 uint32 MemoryPoolSystem::AllocateObject(MemoryPoolTypes memoryPoolToUpdate)
 {
     MemoryPoolSubBufferHeader& subPoolHeader = MemorySubPoolHeader[memoryPoolToUpdate];
-
+    if (memoryPoolToUpdate == MemoryPoolTypes::kMeshBuffer)  MemoryPoolMap[meshSystem.MeshMemoryPoolId].AllocateObject();
     if (!subPoolHeader.FreeIndices.empty())
     {
         uint32 index = subPoolHeader.FreeIndices.back();
@@ -353,9 +357,7 @@ void MemoryPoolSystem::UpdateMemoryPool()
 {
     if (IsSceneBufferDirty)
     {
-        vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(),
-            bufferSystem.FindVulkanBuffer(SceneDataBufferIndex).BufferAllocation(),
-            0, sizeof(SceneDataBuffer));
+        vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), bufferSystem.FindVulkanBuffer(SceneDataBufferIndex).BufferAllocation(), 0, sizeof(SceneDataBuffer));
         IsSceneBufferDirty = false;
     }
     if (!MappedBufferPtr) return;
@@ -394,6 +396,21 @@ void MemoryPoolSystem::UpdateMemoryPool()
         descripterPool.UpdateDataBufferDescriptorSet(GpuDataBufferIndex, BindlessDataDescriptorBinding);
         IsDescriptorSetDirty = false;
     }
+ 
+    MemoryPoolMap[meshSystem.MeshMemoryPoolId].UpdateMemoryPool(descripterPool);
+    auto asdf = MemoryPoolMap[meshSystem.MeshMemoryPoolId].ObjectList<MeshPropertiesStruct>();
+    int a = 34;
+}
+
+uint32 MemoryPoolSystem::GetNextMemoryPoolId()
+{
+    if (!FreeMemoryPoolIds.empty())
+    {
+        uint32 id = FreeMemoryPoolIds.back();
+        FreeMemoryPoolIds.pop_back();
+        return id;
+    }
+    return FreeMemoryPoolIds.size();
 }
 
 void MemoryPoolSystem::RefreshGpuHeaderCounts()

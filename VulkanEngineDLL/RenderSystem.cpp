@@ -330,6 +330,7 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
             .MipCount = mipCount,
             .LevelHeightScale = levelSystem.HeightScale,
             .SceneDataBufferPtr = bufferSystem.FindVulkanBuffer(memoryPoolSystem.SceneDataBufferIndex).GpuBufferPtr(),
+            .MeshPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[meshSystem.MeshMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
             .RenderPassResolution = renderPass.RenderPassResolution(),
             .PushConstantUpdateRules = drawMessage.PushConstantUpdateRules
         };

@@ -11,10 +11,10 @@ void RegisterPushConstantCommands()
 
             shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "MeshBufferIndex", context.MeshId);
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "LevelHeightScale", context.LevelHeightScale);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
@@ -36,25 +36,25 @@ void RegisterPushConstantCommands()
 
     pushConstantRegistry.RegisterPushConstantValue("directionalLightSceneDataDepthBuffer", [](ShaderPushConstant& pushConstant, const PushConstantContext& context)
         {
-            shaderSystem.UpdatePushConstantValue<int>(pushConstant, "MeshBufferIndex", context.MeshId);
+            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "MeshBufferIndex", context.MeshId);
             shaderSystem.UpdatePushConstantValue<int>(pushConstant, "DirectionalLightBufferIndex", context.LightId);
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "LevelHeightScale", context.LevelHeightScale);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
     pushConstantRegistry.RegisterPushConstantValue("pointLightSceneDataDepthBuffer", [](ShaderPushConstant& pushConstant, const PushConstantContext& context)
         {
-            shaderSystem.UpdatePushConstantValue<int>(pushConstant, "MeshBufferIndex", context.MeshId);
+            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "MeshBufferIndex", context.MeshId);
             shaderSystem.UpdatePushConstantValue<int>(pushConstant, "PointLightBufferIndex", context.LightId);
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "LevelHeightScale", context.LevelHeightScale);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
@@ -63,10 +63,10 @@ void RegisterPushConstantCommands()
         {
             // shaderSystem.UpdatePushConstantValue<int>(pushConstant, "PointLightShadowMapCellSize", context.LightViewIndex);
             shaderSystem.UpdatePushConstantValue<int>(pushConstant, "PointLightViewIndex", context.LightId);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 

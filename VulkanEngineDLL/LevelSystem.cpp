@@ -139,9 +139,6 @@ void LevelSystem::Update(const float& deltaTime)
     sceneDataBuffer.PerspectiveViewDirection = vec3(0.0f, 0.0f, -1.0f);
     sceneDataBuffer.InvertResolution = vec2(1.0f / (float)vulkan.RenderPassResolution().x, 1.0f / (float)vulkan.RenderPassResolution().y);
 
-    Vector<MeshPropertiesStruct> meshList = memoryPoolSystem.MeshBufferList();
-    int a = 34;
-
     for (int x = 0; x < 2; x++)
     {
         for (int y = 0; y < 10; y++)
