@@ -109,10 +109,11 @@ struct alignas(4) MeshBufferHeader
 };
 
 struct MeshPropertiesStruct {
-	uint  MaterialIndex;
-	uint  MeshLayerIndex;
-	mat4  MeshTransform;
+	alignas(16) uint  MaterialIndex;
+	alignas(4)  uint  MeshLayerIndex;
+	alignas(16) mat4  MeshTransform;
 };
+static_assert(sizeof(MeshPropertiesStruct) == 80, "size mismatch");
 
 struct MeshAssetData
 {

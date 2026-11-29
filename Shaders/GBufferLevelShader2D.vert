@@ -104,10 +104,10 @@ vec4 SampleTexture(uint textureIndex, vec2 uv)
 
 void main()
 {
-    //MeshProperitiesBuffer mesh = GetMeshData(sceneDataPushConstant.MeshBufferIndex);
-    MeshProperitiesBuffer mesh = GetMesh(sceneDataPushConstant.MeshBufferIndex);
-   // MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);
-
+  // MeshProperitiesBuffer mesh = GetMeshData(sceneDataPushConstant.MeshBufferIndex);
+ //   MeshProperitiesBuffer mesh = GetMesh(sceneDataPushConstant.MeshBufferIndex);
+   //MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);
+   MeshProperitiesBuffer mesh = GetMeshData(sceneDataPushConstant.MeshBufferIndex);
     vec4 world = mesh.MeshTransform * vec4(VS_Position.xy, float(mesh.MeshLayerIndex) * SpriteLayerSpacing, 1.0);
     vec3 T = normalize((mesh.MeshTransform * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
     vec3 B = normalize((mesh.MeshTransform * vec4(0.0, 1.0, 0.0, 0.0)).xyz);

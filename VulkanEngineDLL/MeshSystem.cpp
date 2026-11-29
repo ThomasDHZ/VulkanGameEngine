@@ -39,8 +39,8 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
 	}
 
-	uint32 objectIndex = memoryPoolSystem.AllocateObject(kMeshBuffer);
-	MeshPropertiesStruct& properties = memoryPoolSystem.UpdateMesh(objectIndex);
+	uint32 objectIndex = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].AllocateObject();
+	MeshPropertiesStruct& properties = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].UpdateMemoryPoolObject<MeshPropertiesStruct>(objectIndex);
 	properties.MaterialIndex = UINT32_MAX;
 	properties.MeshTransform = mat4(1.0f);
 
@@ -81,8 +81,8 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
 	}
 
-	uint32 objectIndex = memoryPoolSystem.AllocateObject(kMeshBuffer);
-	MeshPropertiesStruct& properties = memoryPoolSystem.UpdateMesh(objectIndex);
+	uint32 objectIndex = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].AllocateObject();
+	MeshPropertiesStruct& properties = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].UpdateMemoryPoolObject<MeshPropertiesStruct>(objectIndex);
 	properties.MaterialIndex = UINT32_MAX;
 	properties.MeshLayerIndex = meshLayer;
 	properties.MeshTransform = mat4(1.0f);
@@ -314,7 +314,7 @@ void MeshSystem::Update(const float& deltaTime)
 		if (!mesh.IsTransformDirty && !mesh.IsMaterialDirty) continue;
 
 		bool changed = false;
-		MeshPropertiesStruct& props = memoryPoolSystem.UpdateMesh(mesh.ObjectDataIndex);
+		MeshPropertiesStruct& properties = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].UpdateMemoryPoolObject<MeshPropertiesStruct>(mesh.ObjectDataIndex);
 		if (mesh.IsTransformDirty)
 		{
 			glm::mat4 model(1.0f);
@@ -324,21 +324,22 @@ void MeshSystem::Update(const float& deltaTime)
 			model = glm::rotate(model, glm::radians(mesh.Rotation.z), glm::vec3(0, 0, 1));
 			model = glm::scale(model, mesh.Scale);
 
-			props.MeshTransform = model;
+			properties.MeshTransform = model;
 			mesh.IsTransformDirty = false;
 		}
-		props.MeshLayerIndex = mesh.MeshLayer;
+		properties.MeshLayerIndex = mesh.MeshLayer;
 		if (mesh.IsMaterialDirty)
 		{
 			uint32 matIndex = (mesh.MaterialId != VkGuid()) ? materialSystem.FindMaterialPoolIndex(mesh.MaterialId) : 0u;
-			if (props.MaterialIndex != matIndex)
+			if (properties.MaterialIndex != matIndex)
 			{
-				props.MaterialIndex = matIndex;
+				properties.MaterialIndex = matIndex;
 				changed = true;
 			}
 			mesh.IsMaterialDirty = false;
 		}
 	}
+	memoryPoolSystem.MemoryPoolMap[meshSystem.MeshMemoryPoolId].UpdateMemoryPool(memoryPoolSystem.descripterPool);
 }
 
 void MeshSystem::Destroy(uint meshId)

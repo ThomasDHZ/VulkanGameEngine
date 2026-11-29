@@ -330,7 +330,6 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
 uint32 MemoryPoolSystem::AllocateObject(MemoryPoolTypes memoryPoolToUpdate)
 {
     MemoryPoolSubBufferHeader& subPoolHeader = MemorySubPoolHeader[memoryPoolToUpdate];
-    if (memoryPoolToUpdate == MemoryPoolTypes::kMeshBuffer)  MemoryPoolMap[meshSystem.MeshMemoryPoolId].AllocateObject();
     if (!subPoolHeader.FreeIndices.empty())
     {
         uint32 index = subPoolHeader.FreeIndices.back();
@@ -397,9 +396,12 @@ void MemoryPoolSystem::UpdateMemoryPool()
         IsDescriptorSetDirty = false;
     }
  
-    MemoryPoolMap[meshSystem.MeshMemoryPoolId].UpdateMemoryPool(descripterPool);
-    auto asdf = MemoryPoolMap[meshSystem.MeshMemoryPoolId].ObjectList<MeshPropertiesStruct>();
-    int a = 34;
+    auto a = MemoryPoolMap[meshSystem.MeshMemoryPoolId].ObjectList<MeshPropertiesStruct>();
+    auto a0 = &a[0];
+    auto a1 = &a[1];
+    auto a2 = &a[2];
+    auto a3 = &a[3];
+    auto b = 32;
 }
 
 uint32 MemoryPoolSystem::GetNextMemoryPoolId()
