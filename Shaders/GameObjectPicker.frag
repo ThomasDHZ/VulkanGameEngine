@@ -7,24 +7,22 @@
 #include "Constants.glsl"
 #include "MeshPropertiesBuffer.glsl"
 #include "MaterialPropertiesBuffer.glsl" 
+#include "SceneDataBuffer.glsl"
+layout(push_constant) uniform SceneDataPushConstant
+{
+    int      MeshBufferIndex;
+    float    LevelHeightScale;
+    uint64_t SceneDataBufferPtr; 
+    uint64_t MeshPropertiesBufferPtr; 
+    uint64_t MaterialPropertiesBufferPtr; 
+    uint64_t DirectionalLightPropertiesBufferPtr; 
+    uint64_t PointLightPropertiesBufferPtr; 
+    uint64_t Texture2dHeaderBufferPtr; 
+    uint64_t Texture3dHeaderBufferPtr; 
+    uint64_t CubeMapHeaderBufferPtr;
+} sceneDataPushConstant;
 
-layout(std430, binding = 0)  buffer SceneDataBuffer 
-{ 	uint HDRMapInputIndex;
-	uint FrameBufferIndex;
-	uint BRDFMapId;
-	uint CubeMapId;
-	uint IrradianceMapId;
-	uint PrefilterMapId;
-	mat4  Projection;
-	mat4  View;
-	mat4  InverseProjection;
-	mat4  InverseView;
-	vec3  CameraPosition;
-	vec3  ViewDirection;
-    vec2  InvertResolution;
-	float Time;
-	uint  FrameIndex;
-}sceneDataBuffer;
+SceneDataBuffer sceneData = GetSceneDataBuffer(sceneDataPushConstant.SceneDataBufferPtr);
 
 layout(binding = 1) buffer BindlessBuffer
 {

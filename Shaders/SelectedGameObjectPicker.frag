@@ -7,35 +7,22 @@
 #include "Constants.glsl"
 #include "MeshPropertiesBuffer.glsl"
 #include "MaterialPropertiesBuffer.glsl"
-layout(std430, binding = 0) buffer SceneDataBuffer
+#include "SceneDataBuffer.glsl"
+
+layout(push_constant) uniform SelectedGameObjectPickerConst
 {
-   uint HDRMapInputIndex;
-    uint EnvironmentMapIndex;
-    uint BRDFMapId;
-    uint CubeMapId;
-    uint IrradianceMapId;
-    uint PrefilterMapId;
-	uint DirectionalLightShadowMapId;
-	uint DirectionalLightShadowTintMapId;
-	uint PointLightShadowMapId;
-	uint PointLightShadowTintMapId;
-    uint _pad0;
-    uint _pad1;
+     uint   gameObjectIndex;
+    uint64_t SceneDataBufferPtr; 
+    uint64_t MeshPropertiesBufferPtr; 
+    uint64_t MaterialPropertiesBufferPtr; 
+    uint64_t DirectionalLightPropertiesBufferPtr; 
+    uint64_t PointLightPropertiesBufferPtr; 
+    uint64_t Texture2dHeaderBufferPtr; 
+    uint64_t Texture3dHeaderBufferPtr; 
+    uint64_t CubeMapHeaderBufferPtr;
+} selectedGameObjectPickerId;
 
-    mat4 OrthoProjection;
-    mat4 OrthoView;
-    mat4 InverseOrthoProjection;
-    mat4 InverseOrthoView;
-    mat4 InversePerspectiveProjection;
-    mat4 InversePerspectiveView;
-
-    vec3  PerspectiveCameraPosition;
-    float Time;
-    vec3  PerspectiveViewDirection;
-    uint  FrameIndex;
-    vec2  InvertResolution;
-    vec2  _padEnd;
-} sceneDataBuffer;
+SceneDataBuffer sceneData = GetSceneDataBuffer(selectedGameObjectPickerId.SceneDataBufferPtr);
 
 layout(binding = 1) buffer BindlessBuffer
 {
@@ -80,11 +67,6 @@ layout(location = 9)  in vec3       PS_B;
 layout(location = 10) in vec3       PS_N;
 
 layout(location = 0) out vec4 outGameObjectId; 
-
-layout(push_constant) uniform SelectedGameObjectPickerConst
-{
-    uint   gameObjectIndex;
-} selectedGameObjectPickerId;
 
 #include "BindlessHelpers.glsl"
 #define UINT_MAX 4294967295u

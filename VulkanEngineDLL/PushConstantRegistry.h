@@ -14,8 +14,12 @@ struct PushConstantContext
     float                           LevelHeightScale = 0.079f;
     VkDeviceAddress                 SceneDataBufferPtr = 0;
     VkDeviceAddress                 MeshPropertiesBufferPtr = 0;
-    VkDeviceAddress                 LightPropertiesBufferPtr = 0;
-    VkDeviceAddress                 TextureHeaderBufferPtr = 0;
+    VkDeviceAddress                 MaterialPropertiesBufferPtr = 0;
+    VkDeviceAddress                 DirectionalLightPropertiesBufferPtr = 0;
+    VkDeviceAddress                 PointLightPropertiesBufferPtr = 0;
+    VkDeviceAddress                 Texture2dHeaderBufferPtr = 0;
+    VkDeviceAddress                 Texture3dHeaderBufferPtr = 0;
+    VkDeviceAddress                 CubeMapHeaderBufferPtr = 0;
     ivec2                           RenderPassResolution = { 0, 0 };     // base resolution before mip
     Vector<PushConstantUpdateRule>  PushConstantUpdateRules;
 };

@@ -8,36 +8,24 @@
 #include "MeshPropertiesBuffer.glsl"
 #include "MaterialPropertiesBuffer.glsl"
 #include "MemoryPool.glsl"
+#include "SceneDataBuffer.glsl"
 
-layout(std430, binding = 0) buffer SceneDataBuffer
+layout(push_constant) uniform DirectionalLightSceneDataDepthBuffer
 {
-   uint HDRMapInputIndex;
-    uint EnvironmentMapIndex;
-    uint BRDFMapId;
-    uint CubeMapId;
-    uint IrradianceMapId;
-    uint PrefilterMapId;
-	uint DirectionalLightShadowMapId;
-	uint DirectionalLightShadowTintMapId;
-	uint PointLightShadowMapId;
-	uint PointLightShadowTintMapId;
-    uint _pad0;
-    uint _pad1;
+    int   MeshBufferIndex;
+    int   DirectionalLightBufferIndex;
+    float LevelHeightScale;
+    uint64_t SceneDataBufferPtr; 
+    uint64_t MeshPropertiesBufferPtr; 
+    uint64_t MaterialPropertiesBufferPtr; 
+    uint64_t DirectionalLightPropertiesBufferPtr; 
+    uint64_t PointLightPropertiesBufferPtr; 
+    uint64_t Texture2dHeaderBufferPtr; 
+    uint64_t Texture3dHeaderBufferPtr; 
+    uint64_t CubeMapHeaderBufferPtr;
+} directionalLightSceneDataDepthBuffer;
 
-    mat4 OrthoProjection;
-    mat4 OrthoView;
-    mat4 InverseOrthoProjection;
-    mat4 InverseOrthoView;
-    mat4 InversePerspectiveProjection;
-    mat4 InversePerspectiveView;
-
-    vec3  PerspectiveCameraPosition;
-    float Time;
-    vec3  PerspectiveViewDirection;
-    uint  FrameIndex;
-    vec2  InvertResolution;
-    vec2  _padEnd;
-} sceneDataBuffer;
+SceneDataBuffer sceneData = GetSceneDataBuffer(directionalLightSceneDataDepthBuffer.SceneDataBufferPtr);
 
 layout(binding = 1) buffer BindlessBuffer
 {

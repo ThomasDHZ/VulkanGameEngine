@@ -18,10 +18,14 @@ layout(push_constant) uniform DirectionalLightSceneDataDepthBuffer
     int   MeshBufferIndex;
     int   DirectionalLightBufferIndex;
     float LevelHeightScale;
-    uint64_t SceneDataBufferPtr;
-    uint64_t MeshPropertiesBufferPtr;
-    uint64_t LightPropertiesBufferPtr;
-    uint64_t TextureHeaderBufferPtr;
+    uint64_t SceneDataBufferPtr; 
+    uint64_t MeshPropertiesBufferPtr; 
+    uint64_t MaterialPropertiesBufferPtr; 
+    uint64_t DirectionalLightPropertiesBufferPtr; 
+    uint64_t PointLightPropertiesBufferPtr; 
+    uint64_t Texture2dHeaderBufferPtr; 
+    uint64_t Texture3dHeaderBufferPtr; 
+    uint64_t CubeMapHeaderBufferPtr;
 } directionalLightSceneDataDepthBuffer;
 
 SceneDataBuffer sceneData = GetSceneDataBuffer(directionalLightSceneDataDepthBuffer.SceneDataBufferPtr);

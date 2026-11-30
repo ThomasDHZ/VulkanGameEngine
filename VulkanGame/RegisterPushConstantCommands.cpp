@@ -13,14 +13,26 @@ void RegisterPushConstantCommands()
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "LevelHeightScale", context.LevelHeightScale);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MaterialPropertiesBufferPtr", context.MaterialPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "DirectionalLightPropertiesBufferPtr", context.DirectionalLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "PointLightPropertiesBufferPtr", context.PointLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture2dHeaderBufferPtr", context.Texture2dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture3dHeaderBufferPtr", context.Texture3dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "CubeMapHeaderBufferPtr", context.CubeMapHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
     pushConstantRegistry.RegisterPushConstantValue("irradianceShaderConstants", [](ShaderPushConstant& pushConstant, const PushConstantContext& context)
         {
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "sampleDelta", 0.1f);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MaterialPropertiesBufferPtr", context.MaterialPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "DirectionalLightPropertiesBufferPtr", context.DirectionalLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "PointLightPropertiesBufferPtr", context.PointLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture2dHeaderBufferPtr", context.Texture2dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture3dHeaderBufferPtr", context.Texture3dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "CubeMapHeaderBufferPtr", context.CubeMapHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
@@ -31,6 +43,14 @@ void RegisterPushConstantCommands()
 
             shaderSystem.UpdatePushConstantValue<uint>(pushConstant, "CubeMapResolution", context.RenderPassResolution.x);
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "Roughness", roughness);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MaterialPropertiesBufferPtr", context.MaterialPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "DirectionalLightPropertiesBufferPtr", context.DirectionalLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "PointLightPropertiesBufferPtr", context.PointLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture2dHeaderBufferPtr", context.Texture2dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture3dHeaderBufferPtr", context.Texture3dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "CubeMapHeaderBufferPtr", context.CubeMapHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
@@ -41,8 +61,12 @@ void RegisterPushConstantCommands()
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "LevelHeightScale", context.LevelHeightScale);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MaterialPropertiesBufferPtr", context.MaterialPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "DirectionalLightPropertiesBufferPtr", context.DirectionalLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "PointLightPropertiesBufferPtr", context.PointLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture2dHeaderBufferPtr", context.Texture2dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture3dHeaderBufferPtr", context.Texture3dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "CubeMapHeaderBufferPtr", context.CubeMapHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
@@ -53,8 +77,12 @@ void RegisterPushConstantCommands()
             shaderSystem.UpdatePushConstantValue<float>(pushConstant, "LevelHeightScale", context.LevelHeightScale);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MaterialPropertiesBufferPtr", context.MaterialPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "DirectionalLightPropertiesBufferPtr", context.DirectionalLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "PointLightPropertiesBufferPtr", context.PointLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture2dHeaderBufferPtr", context.Texture2dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture3dHeaderBufferPtr", context.Texture3dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "CubeMapHeaderBufferPtr", context.CubeMapHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 
@@ -65,8 +93,12 @@ void RegisterPushConstantCommands()
             shaderSystem.UpdatePushConstantValue<int>(pushConstant, "PointLightViewIndex", context.LightId);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "SceneDataBufferPtr", context.SceneDataBufferPtr);
             shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MeshPropertiesBufferPtr", context.MeshPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "LightPropertiesBufferPtr", context.LightPropertiesBufferPtr);
-            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "TextureHeaderBufferPtr", context.TextureHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "MaterialPropertiesBufferPtr", context.MaterialPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "DirectionalLightPropertiesBufferPtr", context.DirectionalLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "PointLightPropertiesBufferPtr", context.PointLightPropertiesBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture2dHeaderBufferPtr", context.Texture2dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "Texture3dHeaderBufferPtr", context.Texture3dHeaderBufferPtr);
+            shaderSystem.UpdatePushConstantValue<VkDeviceAddress>(pushConstant, "CubeMapHeaderBufferPtr", context.CubeMapHeaderBufferPtr);
             shaderSystem.UpdatePushConstantBuffer(pushConstant);
         });
 

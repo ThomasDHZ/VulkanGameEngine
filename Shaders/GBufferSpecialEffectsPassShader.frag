@@ -7,35 +7,22 @@
 #include "Constants.glsl"
 #include "MeshPropertiesBuffer.glsl"
 #include "MaterialPropertiesBuffer.glsl"
-layout(std430, binding = 0) buffer SceneDataBuffer
+#include "SceneDataBuffer.glsl"
+layout(push_constant) uniform SceneDataPushConstant
 {
-   uint HDRMapInputIndex;
-    uint EnvironmentMapIndex;
-    uint BRDFMapId;
-    uint CubeMapId;
-    uint IrradianceMapId;
-    uint PrefilterMapId;
-	uint DirectionalLightShadowMapId;
-	uint DirectionalLightShadowTintMapId;
-	uint PointLightShadowMapId;
-	uint PointLightShadowTintMapId;
-    uint _pad0;
-    uint _pad1;
+    int      MeshBufferIndex;
+    float    LevelHeightScale;
+    uint64_t SceneDataBufferPtr; 
+    uint64_t MeshPropertiesBufferPtr; 
+    uint64_t MaterialPropertiesBufferPtr; 
+    uint64_t DirectionalLightPropertiesBufferPtr; 
+    uint64_t PointLightPropertiesBufferPtr; 
+    uint64_t Texture2dHeaderBufferPtr; 
+    uint64_t Texture3dHeaderBufferPtr; 
+    uint64_t CubeMapHeaderBufferPtr;
+} sceneDataPushConstant;
 
-    mat4 OrthoProjection;
-    mat4 OrthoView;
-    mat4 InverseOrthoProjection;
-    mat4 InverseOrthoView;
-    mat4 InversePerspectiveProjection;
-    mat4 InversePerspectiveView;
-
-    vec3  PerspectiveCameraPosition;
-    float Time;
-    vec3  PerspectiveViewDirection;
-    uint  FrameIndex;
-    vec2  InvertResolution;
-    vec2  _padEnd;
-} sceneDataBuffer;
+SceneDataBuffer sceneData = GetSceneDataBuffer(sceneDataPushConstant.SceneDataBufferPtr);
 
 layout(binding = 1) buffer BindlessBuffer
 {
@@ -257,14 +244,14 @@ vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material)
     vec3 F  = fresnelSchlickRoughness(max(dot(N_ibl, V), 0.0), F0, material.Roughness);
     vec3 kD = (vec3(1.0) - F) * (1.0 - material.Metallic);
 
-    vec3 irradiance = texture(CubeMap[sceneDataBuffer.IrradianceMapId], N_ibl).rgb;
+    vec3 irradiance = texture(CubeMap[sceneData.IrradianceMapId], N_ibl).rgb;
     vec3 diffuseIBL = material.Albedo * irradiance * IBL_EXPOSURE;
 
-    float maxLod = float(textureQueryLevels(CubeMap[sceneDataBuffer.PrefilterMapId]) - 1);
+    float maxLod = float(textureQueryLevels(CubeMap[sceneData.PrefilterMapId]) - 1);
     float lod    = clamp(material.Roughness * maxLod, 0.0, maxLod);
-    vec3  prefiltered = textureLod(CubeMap[sceneDataBuffer.PrefilterMapId], R, lod).rgb;
+    vec3  prefiltered = textureLod(CubeMap[sceneData.PrefilterMapId], R, lod).rgb;
 
-    vec2 brdf = texture(TextureMap[sceneDataBuffer.BRDFMapId],
+    vec2 brdf = texture(TextureMap[sceneData.BRDFMapId],
                         vec2(max(dot(N_ibl, V), 0.0), material.Roughness)).rg;
     vec3 specularIBL = prefiltered * (F * brdf.x + brdf.y) * IBL_EXPOSURE;
     specularIBL = ThinFilm(specularIBL, material, max(dot(N_ibl, V), 0.0));
@@ -274,7 +261,7 @@ vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material)
     {
         float coatF   = CoatFresnel(N_ibl, V, material.CoatWeight);
         float coatLod = clamp(material.CoatRoughness * maxLod, 0.0, maxLod);
-        vec3  coatPref = textureLod(CubeMap[sceneDataBuffer.PrefilterMapId], R, coatLod).rgb;
+        vec3  coatPref = textureLod(CubeMap[sceneData.PrefilterMapId], R, coatLod).rgb;
         ambient *= mix(1.0, material.CoatDarkening, material.CoatWeight);
         ambient *= (1.0 - coatF);
         ambient += coatPref * coatF * IBL_EXPOSURE * material.CoatColor;
