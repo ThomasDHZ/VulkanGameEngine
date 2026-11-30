@@ -9,7 +9,7 @@ MemoryPoolSystem& memoryPoolSystem = MemoryPoolSystem::Get();
 void MemoryPoolSystem::StartUp()
 {
     meshSystem.MeshMemoryPoolId = GetNextMemoryPoolId();
-    MemoryPoolMap[meshSystem.MeshMemoryPoolId] = MemoryPool(sizeof(MeshPropertiesStruct), 16, sizeof(GpuMemoryPoolHeader), 5, VkDescriptorType::VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, false);
+    MemoryPoolMap[meshSystem.MeshMemoryPoolId] = MemoryPool(sizeof(MeshPropertiesStruct), 16, sizeof(GpuMemoryPoolHeader), false);
     
     std::cout << "MemoryPoolSystem::StartUp() started\n";
     for (int x = 0; x < static_cast<int>(MemoryPoolTypes::kEndofPool); x++)
@@ -204,8 +204,7 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
             .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
             .pBindings = nullptr,
             .pImmutableSamplers = nullptr
-        },
-            MemoryPoolMap[meshSystem.MeshMemoryPoolId].MemoryPoolDescriptorSet()
+        }
     });
     descripterPool.BuildDescriptorSets();
     descripterPool.UpdateDataBufferDescriptorSet(memoryPoolSystem.SceneDataBufferIndex, SceneDataDescriptorBinding);
