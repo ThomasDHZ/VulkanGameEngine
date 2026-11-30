@@ -52,33 +52,6 @@ layout(binding = 1) buffer BindlessBuffer
 layout(binding = 2) uniform samplerCube CubeMap[];
 layout(binding = 3) uniform sampler2D TextureMap[];
 layout(binding = 4) uniform sampler3D Texture3DMap[];
-layout(binding = 5) buffer MeshDataBuffer
-{
-    MemoryPoolHeader Header;
-    uint Data[];
-} meshData;
-
-MeshProperitiesBuffer GetMeshData(uint index) 
-{
-    MeshProperitiesBuffer mesh;
-    if (index >= meshData.Header.ObjectCount) 
-    {
-        mesh.MaterialIndex = 0u;
-        mesh.MeshLayerIndex = 0;
-        mesh.MeshTransform = mat4(1.0);
-        return mesh;
-    }
-
-    uint offset = index * (meshData.Header.ObjectSize / 4u);
-    mesh.MaterialIndex = meshData.Data[offset++];
-    mesh.MeshLayerIndex = int(meshData.Data[offset++]);
-    mesh.MeshTransform = mat4(
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]));
-    return mesh;
-}
 
 layout (location = 0)  in vec2  VS_Position;
 layout (location = 1)  in vec2  VS_UV;
@@ -104,10 +77,8 @@ vec4 SampleTexture(uint textureIndex, vec2 uv)
 
 void main()
 {
-  // MeshProperitiesBuffer mesh = GetMeshData(sceneDataPushConstant.MeshBufferIndex);
- //   MeshProperitiesBuffer mesh = GetMesh(sceneDataPushConstant.MeshBufferIndex);
-   //MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);
-   MeshProperitiesBuffer mesh = GetMeshData(sceneDataPushConstant.MeshBufferIndex);
+    MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);
+
     vec4 world = mesh.MeshTransform * vec4(VS_Position.xy, float(mesh.MeshLayerIndex) * SpriteLayerSpacing, 1.0);
     vec3 T = normalize((mesh.MeshTransform * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
     vec3 B = normalize((mesh.MeshTransform * vec4(0.0, 1.0, 0.0, 0.0)).xyz);

@@ -323,7 +323,7 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
         PushConstantContext pushConstantContext = PushConstantContext
         {
             .RenderPassGuid = drawMessage.RenderPassGuid,
-            .MeshId = drawMessage.DrawMeshList.empty() ? 0 : drawMessage.DrawMeshList[drawIndex].MeshId,
+            .MeshId = drawMessage.DrawMeshList.empty() ? 0 : drawMessage.DrawMeshList[drawIndex].MeshObjectIndex,
             .LightId = lightIndex,
             .DrawIndex = static_cast<uint32>(drawIndex),
             .MipLevel = mip,

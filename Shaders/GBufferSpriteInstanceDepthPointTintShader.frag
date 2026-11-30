@@ -63,34 +63,6 @@ layout(binding = 1) buffer BindlessBuffer
 layout(binding = 2) uniform samplerCube CubeMap[];
 layout(binding = 3) uniform sampler2D TextureMap[];
 layout(binding = 4) uniform sampler3D Texture3DMap[];
-layout(binding = 5) buffer MeshDataBuffer
-{
-    MemoryPoolHeader Header;
-    uint Data[];
-} meshData;
-
-MeshProperitiesBuffer GetMeshData(uint index) 
-{
-    MeshProperitiesBuffer mesh;
-    if (index >= meshData.Header.ObjectCount) 
-    {
-        mesh.MaterialIndex = 0u;
-        mesh.MeshLayerIndex = 0;
-        mesh.MeshTransform = mat4(1.0);
-        return mesh;
-    }
-
-    uint offset = index * (meshData.Header.ObjectSize / 4u);
-    mesh.MaterialIndex = meshData.Data[offset++];
-    mesh.MeshLayerIndex = int(meshData.Data[offset++]);
-    mesh.MeshTransform = mat4(
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]));
-    return mesh;
-}
-
 
 #include "BindlessHelpers.glsl"
 

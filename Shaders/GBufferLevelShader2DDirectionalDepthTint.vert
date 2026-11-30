@@ -54,33 +54,6 @@ layout(binding = 1) buffer BindlessBuffer
 layout(binding = 2) uniform samplerCube CubeMap[];
 layout(binding = 3) uniform sampler2D TextureMap[];
 layout(binding = 4) uniform sampler3D Texture3DMap[];
-layout(binding = 5) buffer MeshDataBuffer
-{
-    MemoryPoolHeader Header;
-    uint Data[];
-} meshData;
-
-MeshProperitiesBuffer GetMeshData(uint index) 
-{
-    MeshProperitiesBuffer mesh;
-    if (index >= meshData.Header.ObjectCount) 
-    {
-        mesh.MaterialIndex = 0u;
-        mesh.MeshLayerIndex = 0;
-        mesh.MeshTransform = mat4(1.0);
-        return mesh;
-    }
-
-    uint offset = index * (meshData.Header.ObjectSize / 4u);
-    mesh.MaterialIndex = meshData.Data[offset++];
-    mesh.MeshLayerIndex = int(meshData.Data[offset++]);
-    mesh.MeshTransform = mat4(
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]),
-        uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]), uintBitsToFloat(meshData.Data[offset++]));
-    return mesh;
-}
 
 layout (location = 0)  in vec2  VS_Position;
 layout (location = 1)  in vec2  VS_UV;
@@ -92,7 +65,7 @@ layout (location = 1) out vec2  PS_UV;
 
 void main()
 {
-    MeshProperitiesBuffer mesh = GetMesh(directionalLightSceneDataDepthBuffer.MeshBufferIndex);
+    MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(directionalLightSceneDataDepthBuffer.MeshPropertiesBufferPtr, directionalLightSceneDataDepthBuffer.MeshBufferIndex);
     const DirectionalLightBuffer light = GetDirectionalLight(0);
 
     vec4 world = mesh.MeshTransform * vec4(VS_Position.xy, float(mesh.MeshLayerIndex) * SpriteLayerSpacing, 1.0);
