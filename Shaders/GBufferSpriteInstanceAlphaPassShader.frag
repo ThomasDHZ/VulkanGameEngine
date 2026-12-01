@@ -122,10 +122,7 @@ float HeightSelfShadow(vec2 uv, vec3 Lts, uint heightIdx, float startH, vec2 min
 
 BakedMaps UnpackBakedMaterial(PackedMaterial p, vec2 uv);
 Material UnpackMaterial(BakedMaps m);
-vec3 DirectionalLightFunc(vec3 F0, vec3 V, Material material);
-vec3 PointLightFunc(vec3 F0, vec3 V, Material material);
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material);
-float DirectionalShadow(DirectionalLightBuffer light, vec3 worldPos, out vec3 tint);
 
 void main()
 {
@@ -170,8 +167,8 @@ void main()
     vec3  F0        = mix(vec3(F0d), material.Albedo, material.Metallic);
 
     vec3 reflected  = ImageBasedLighting(F0, V, N, R, material)
-                    + DirectionalLightFunc(F0, V, material)
-                    + PointLightFunc(F0, V, material)
+                    + DirectionalLightFunc(sceneData, F0, V, material);
+                    + PointLightFunc(sceneData, F0, V, material, sceneData.PointLightViewIndex);
                     + material.Emission;
 
     float NdotV = max(dot(N, V), 0.0);
@@ -270,150 +267,6 @@ Material UnpackMaterial(BakedMaps m)
     material.SelfShadow          = 1.0;
     material.ShadingModel        = 0u;
     return material;
-}
-
-vec3 DirectionalLightFunc(vec3 F0, vec3 V, Material material)
-{
-    vec3 Lo = vec3(0.0);
-    for (uint x = 0; x < bindlessBuffer.DirectionalLightCount; ++x)
-    {
-        const DirectionalLightBuffer light = GetDirectionalLight(x);
-        if (light.LightActive != 1u) continue;
-
-        vec3 L = normalize(-light.LightDirection);
-        vec3 N = material.Normal;
-        vec3 H = normalize(V + L);
-
-        float NdotL = dot(N, L);
-        float NdotV = max(dot(N, V), 0.0);
-        float sss = clamp(material.SSSWeight, 0.0, 1.0);
-
-        vec3 tint;
-        float shadow = DirectionalShadow(light, material.Position, tint);
-        vec3 radiance = light.LightColor * light.LightIntensity * mix(tint, vec3(1.0), shadow);
-        if (NdotL <= 0.0)
-        {
-            float viewRim = pow(clamp(1.0 - NdotV, 0.0, 1.0), 5.0);
-            float facing  = smoothstep(0.2, 0.6, dot(normalize(N.xy), normalize(L.xy)));
-            float rim     = viewRim * facing;
-            Lo += material.Albedo * rim * radiance * 0.25;
-            Lo += material.SSSColor * rim * sss * radiance * 0.5;
-            continue;
-        }
-
-        radiance *= material.SelfShadow;
-        Lo += SubSurfaceScatteringData(material, N, L) * radiance;
-
-        vec3 T, B;
-        AnisoFrame(N, material.AnisotropyRotation, T, B);
-        float NDF = DistributionGGX_Aniso(N, T, B, H, material.Roughness, material.Anisotropy);
-        float G   = GeometrySmith(N, V, L, material.Roughness);
-        vec3  F   = fresnelSchlickRoughness(max(dot(H, V), 0.0), F0, material.Roughness);
-        vec3  kD  = (vec3(1.0) - F) * (1.0 - material.Metallic);
-        vec3  spec = (NDF * G * F) / max(4.0 * NdotV * NdotL, 1e-4);
-        spec = ThinFilm(spec, material, max(dot(H, V), 0.0));
-
-        vec3 base = (kD * material.Albedo / PI + spec) * radiance * NdotL;
-        if (material.CoatWeight > 0.0)
-        {
-            float coatF = CoatFresnel(N, V, material.CoatWeight);
-            base *= mix(1.0, material.CoatDarkening, material.CoatWeight);
-            base *= (1.0 - coatF);
-        }
-        base += SheenData(material, N, V) * radiance * NdotL;
-        Lo += base;
-        Lo += ClearCoat(material, N, V, L, H, radiance, NdotL);
-    }
-    return Lo;
-}
-
-float DirectionalShadow(DirectionalLightBuffer light, vec3 worldPos, out vec3 tint)
-{
-    tint = vec3(0.0);
-    vec4 ls = light.LightSpaceMatrix * vec4(worldPos, 1.0);
-    vec3 p  = ls.xyz / ls.w;
-    vec2 uv = p.xy * 0.5 + 0.5;
-    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 1.0;
-
-    tint = texture(TextureMap[58], uv).rgb;
-
-    float texel = light.ShadowSoftness / 1024.0;
-    float bias  = light.ShadowBias * 0.001;
-    float sum = 0.0;
-    for (int y = -1; y <= 1; ++y)
-    for (int x = -1; x <= 1; ++x)
-    {
-        float d = texture(TextureMap[57], uv + vec2(x, y) * texel).r;
-        sum += (p.z - bias > d) ? 0.0 : 1.0;
-    }
-    return mix(1.0, sum / 9.0, light.ShadowStrength);
-}
-
-vec3 PointLightFunc(vec3 F0, vec3 V, Material material)
-{
-    const float kLayerSpacing = 32.0;
-    vec3 Lo = vec3(0.0);
-
-    for (uint x = 0; x < bindlessBuffer.PointLightCount; ++x)
-    {
-        const PointLightBuffer light = GetPointLight(x);
-        if (light.LightActive != 1u) continue;
-
-        float spriteLayer = material.Position.z;
-        vec2 toLightXY = light.LightPosition.xy - material.Position.xy;
-        float distance = length(toLightXY);
-        if (distance > light.LightRadius) continue;
-
-        float d = max(distance, 1.0);
-        float window = clamp(1.0 - pow(d / light.LightRadius, 4.0), 0.0, 1.0);
-        float atten = (window * window) / (d * d);
-
-        float z = (light.LightLayer - spriteLayer) * kLayerSpacing;
-        vec3 L = normalize(vec3(toLightXY, z));
-        vec3 H = normalize(V + L);
-        vec3 N = material.Normal;
-        float NdotV = max(dot(N, V), 0.0);
-        float NdotL = dot(N, L);
-
-        float ref = 150.0; // distance where this light should match the old look
-        vec3 radiance = light.LightColor * light.LightIntensity * (ref * ref) * atten * material.SelfShadow;
-
-        float sss = clamp(material.SSSWeight, 0.0, 1.0);
-        vec3 scatter = mix(vec3(1.0), material.SSSColor, sss);
-        if (z < 0.0)
-        {
-            float viewRim = pow(clamp(1.0 - NdotV, 0.0, 1.0), 5.0);
-            float facing  = smoothstep(0.2, 0.6, dot(normalize(N.xy), normalize(-toLightXY)));
-            float rim     = viewRim * facing;
-
-            Lo += material.Albedo * rim * radiance * 0.4;
-            Lo += material.SSSColor * rim * sss * radiance * 2.0;
-            continue;
-        }
-
-        vec3 T, B;
-        AnisoFrame(N, material.AnisotropyRotation, T, B);
-        float NDF = DistributionGGX_Aniso(N, T, B, H, material.Roughness, material.Anisotropy);
-        float G   = GeometrySmith(N, V, L, material.Roughness);
-        vec3  F   = fresnelSchlickRoughness(max(dot(H, V), 0.0), F0, material.Roughness);
-        vec3  kD  = (vec3(1.0) - F) * (1.0 - material.Metallic);
-
-        float NdL = max(NdotL, 0.0);
-        vec3 spec = (NDF * G * F) / max(4.0 * NdotV * max(NdL, 1e-3), 1e-4);
-        spec = ThinFilm(spec, material, max(dot(H, V), 0.0));
-
-        vec3 base = (kD * material.Albedo / PI + spec) * radiance * NdL;
-        if (material.CoatWeight > 0.0)
-        {
-            float coatF = CoatFresnel(N, V, material.CoatWeight);
-            base *= mix(1.0, material.CoatDarkening, material.CoatWeight);
-            base *= (1.0 - coatF);
-        }
-        base += SheenData(material, N, V) * radiance * NdotL;
-        Lo += base;
-        Lo += ClearCoat(material, N, V, L, H, radiance, NdotL);
-    }
-    return Lo;
 }
 
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material)

@@ -138,14 +138,8 @@ void LevelSystem::Update(const float& deltaTime)
     sceneDataBuffer.InverseOrthoView = glm::inverse(ortho.ViewMatrix);
     sceneDataBuffer.PerspectiveViewDirection = vec3(0.0f, 0.0f, -1.0f);
     sceneDataBuffer.InvertResolution = vec2(1.0f / (float)vulkan.RenderPassResolution().x, 1.0f / (float)vulkan.RenderPassResolution().y);
-
-    for (int x = 0; x < 2; x++)
-    {
-        for (int y = 0; y < 10; y++)
-        {
-            LevelTileMapList[x][y] += 1;
-        }
-    }
+    sceneDataBuffer.PointLightViewIndex = 0;
+    sceneDataBuffer.PointLightShadowMapCellSize = 64.0f;
 }
 
 int LevelSystem::FindLevelLayer(uint meshId)

@@ -49,8 +49,6 @@ const uint FEAT_COAT_NORMAL  = 1u << 7;
 const uint FEAT_ALBEDO_ONLY  = 1u << 8;
 
 Material UnpackMaterial();
-vec3 DirectionalLightFunc(vec3 F0, vec3 V, Material material);
-vec3 PointLightFunc(vec3 F0, vec3 V, Material material);
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material);
 
 void main()
@@ -111,104 +109,6 @@ Material UnpackMaterial()
 //    m.SelfShadow  = normalAttachment.a;
 //    m.ShadingModel = 0u;
     return m;
-}
-
-vec3 DirectionalLightFunc(vec3 F0, vec3 V, Material material)
-{
-    vec3 Lo = vec3(0.0);
-    for (uint x = 0; x < bindlessBuffer.DirectionalLightCount; ++x)
-    {
-        const DirectionalLightBuffer light = GetDirectionalLight(x);
-        if(light.LightActive != 1u) continue;
-
-        vec3 L = normalize(-light.LightDirection);
-        vec3 H = normalize(V + L);
-        vec3 N = material.Normal;
-        vec3 T, B;
-
-        vec3 radiance = light.LightColor * light.LightIntensity * material.SelfShadow;
-        float NdotL   = max(dot(N, L), 0.0);
-
-        Lo += SubSurfaceScatteringData(material, N, L) * radiance;
-        float back = max(-dot(N, L), 0.0);
-        Lo += material.Albedo * material.SSSColor * material.SSSWeight * back * material.Thickness * radiance *exp(-1.0 / max(material.Thickness, 0.05));
-
-        if (NdotL <= 0.0) continue;
-
-        AnisoFrame(N, material.AnisotropyRotation, T, B);
-        float NDF = DistributionGGX_Aniso(N, T, B, H, material.Roughness, material.Anisotropy);
-        float G   = GeometrySmith(N, V, L, material.Roughness);
-        vec3  F   = fresnelSchlickRoughness(max(dot(H, V), 0.0), F0, material.Roughness);
-        vec3  kD  = (vec3(1.0) - F) * (1.0 - material.Metallic);
-        float NdotV = max(dot(N, V), 0.0);
-        vec3  spec  = (NDF * G * F) / max(4.0 * NdotV * NdotL, 1e-4);
-        spec = ThinFilm(spec, material, max(dot(H, V), 0.0));
-
-        vec3 base = (kD * material.Albedo / PI + spec) * radiance * NdotL;
-        if (material.CoatWeight > 0.0)
-        {
-            float coatF = CoatFresnel(N, V, material.CoatWeight);
-            base *= mix(1.0, material.CoatDarkening, material.CoatWeight);
-            base *= (1.0 - coatF);
-        }
-        base += SheenData(material, N, V) * radiance * NdotL;
-
-        Lo += base;
-        Lo += ClearCoat(material, N, V, L, H, radiance, NdotL);
-    }
-    return Lo;
-}
-
-vec3 PointLightFunc(vec3 F0, vec3 V, Material material)
-{
-    vec3 Lo = vec3(0.0);
-    for (uint x = 0; x < bindlessBuffer.PointLightCount; ++x)
-    {
-        const PointLightBuffer light = GetPointLight(x);
-        if(light.LightActive != 1u) continue;
-
-        vec3  toLight  = light.LightPosition - material.Position;
-        float distance = length(toLight);
-        if (distance > light.LightRadius) continue;
-
-        vec3 L = toLight / max(distance, 1e-4);
-        vec3 H = normalize(V + L);
-        vec3 N = material.Normal;
-        vec3 T, B;
-
-        float atten = 1.0 - clamp(distance / light.LightRadius, 0.0, 1.0);
-        atten *= atten;
-        vec3 radiance = vec3(1.0f) * light.LightIntensity * atten * material.SelfShadow;
-        float NdotL   = max(dot(N, L), 0.0);
-
-        Lo += SubSurfaceScatteringData(material, N, L) * radiance;
-        float back = max(-dot(N, L), 0.0);
-        Lo += material.Albedo * material.SSSColor * material.SSSWeight * back * material.Thickness * radiance *exp(-1.0 / max(material.Thickness, 0.05));
-
-        if (NdotL <= 0.0) continue;
-
-        AnisoFrame(N, material.AnisotropyRotation, T, B);
-        float NDF = DistributionGGX_Aniso(N, T, B, H, material.Roughness, material.Anisotropy);
-        float G   = GeometrySmith(N, V, L, material.Roughness);
-        vec3  F   = fresnelSchlickRoughness(max(dot(H, V), 0.0), F0, material.Roughness);
-        vec3  kD  = (vec3(1.0) - F) * (1.0 - material.Metallic);
-        float NdotV = max(dot(N, V), 0.0);
-        vec3  spec  = (NDF * G * F) / max(4.0 * NdotV * NdotL, 1e-4);
-        spec = ThinFilm(spec, material, max(dot(H, V), 0.0));
-
-        vec3 base = (kD * material.Albedo / PI + spec) * radiance * NdotL;
-        if (material.CoatWeight > 0.0)
-        {
-            float coatF = CoatFresnel(N, V, material.CoatWeight);
-            base *= mix(1.0, material.CoatDarkening, material.CoatWeight);
-            base *= (1.0 - coatF);
-        }
-        base += SheenData(material, N, V) * radiance * NdotL;
-
-        Lo += base;
-        Lo += ClearCoat(material, N, V, L, H, radiance, NdotL);
-    }
-    return Lo;
 }
 
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material)

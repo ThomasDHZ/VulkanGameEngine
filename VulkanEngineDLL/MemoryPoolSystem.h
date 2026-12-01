@@ -92,6 +92,8 @@ struct SceneDataBuffer
 	alignas(4) uint32 DirectionalLightShadowTintMapId;
 	alignas(4) uint32 PointLightShadowMapId;
 	alignas(4) uint32 PointLightShadowTintMapId;
+	alignas(4) float PointLightShadowMapCellSize;
+	alignas(4) int   PointLightViewIndex;
 
 	alignas(16) mat4 OrthoProjection;
 	alignas(16) mat4 OrthoView;
@@ -101,11 +103,11 @@ struct SceneDataBuffer
 	alignas(16) mat4 InversePerspectiveView;
 
 	alignas(16) vec3 PerspectiveCameraPosition;
-	alignas(4) float     Time;
+	alignas(4)  float     Time;
 	alignas(16) vec3 PerspectiveViewDirection;
-	alignas(4) uint32  FrameIndex;
-	alignas(8) vec2 InvertResolution;
-	alignas(8) vec2 _padEnd;
+	alignas(4)  uint32  FrameIndex;
+	alignas(8)  vec2 InvertResolution;
+	alignas(8)  vec2 _padEnd;
 };
 
 struct MemoryPoolBufferHeader

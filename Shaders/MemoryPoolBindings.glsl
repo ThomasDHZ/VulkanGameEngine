@@ -1,7 +1,6 @@
 #ifndef MemoryPoolBindingsInclude
 #define MemoryPoolBindingsInclude
 
-
 layout(binding = 1) buffer BindlessBuffer
 {
     uint64_t MeshOffset;

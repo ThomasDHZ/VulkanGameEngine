@@ -3,25 +3,25 @@
 
 struct SceneDataBuffer
 {
-    uint HDRMapInputIndex;
-    uint EnvironmentMapIndex;
-    uint BRDFMapId;
-    uint CubeMapId;
-    uint IrradianceMapId;
-    uint PrefilterMapId;
-    uint DirectionalLightShadowMapId;
-    uint DirectionalLightShadowTintMapId;
-    uint PointLightShadowMapId;
-    uint PointLightShadowTintMapId;
-    uint _pad0;
-    uint _pad1;
+    uint  HDRMapInputIndex;
+    uint  EnvironmentMapIndex;
+    uint  BRDFMapId;
+    uint  CubeMapId;
+    uint  IrradianceMapId;
+    uint  PrefilterMapId;
+    uint  DirectionalLightShadowMapId;
+    uint  DirectionalLightShadowTintMapId;
+    uint  PointLightShadowMapId;
+    uint  PointLightShadowTintMapId;
+    float PointLightShadowMapCellSize;
+    int   PointLightViewIndex;
 
-    mat4 OrthoProjection;
-    mat4 OrthoView;
-    mat4 InverseOrthoProjection;
-    mat4 InverseOrthoView;
-    mat4 InversePerspectiveProjection;
-    mat4 InversePerspectiveView;
+    mat4  OrthoProjection;
+    mat4  OrthoView;
+    mat4  InverseOrthoProjection;
+    mat4  InverseOrthoView;
+    mat4  InversePerspectiveProjection;
+    mat4  InversePerspectiveView;
 
     vec3  PerspectiveCameraPosition;
     float Time;
