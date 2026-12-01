@@ -1,28 +1,5 @@
-layout(std430, binding = 0) buffer SceneDataBuffer
-{
-   uint HDRMapInputIndex;
-    uint EnvironmentMapIndex;
-    uint BRDFMapId;
-    uint CubeMapId;
-    uint IrradianceMapId;
-    uint PrefilterMapId;
-    uint _padIds0;
-    uint _padIds1;
-
-    mat4 OrthoProjection;
-    mat4 OrthoView;
-    mat4 InverseOrthoProjection;
-    mat4 InverseOrthoView;
-    mat4 InversePerspectiveProjection;
-    mat4 InversePerspectiveView;
-
-    vec3  PerspectiveCameraPosition;
-    float Time;
-    vec3  PerspectiveViewDirection;
-    uint  FrameIndex;
-    vec2  InvertResolution;
-    vec2  _padEnd;
-} sceneDataBuffer;
+#ifndef MemoryPoolBindingsInclude
+#define MemoryPoolBindingsInclude
 
 layout(binding = 1) buffer BindlessBuffer
 {
@@ -56,3 +33,4 @@ layout(binding = 1) buffer BindlessBuffer
 layout(binding = 2) uniform samplerCube CubeMap[];
 layout(binding = 3) uniform sampler2D TextureMap[];
 layout(binding = 4) uniform sampler3D Texture3DMap[];
+#endif

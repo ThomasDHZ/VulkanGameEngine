@@ -63,8 +63,8 @@ bool ShaderSystem::CompileShaders(const String& fileDirectory, const String& out
          {
              continue;
          }
-
-         String cmd = baseCmd + " \"" + std::filesystem::absolute(src).string() + "\"" + " -o \"" + dst.string() + "\"";
+         String cmd = baseCmd + " \"" + std::filesystem::absolute(src).string() + "\""
+             + " -o \"" + dst.string() + "\"";
          int result = std::system(cmd.c_str());
          if (result == -1)
          {

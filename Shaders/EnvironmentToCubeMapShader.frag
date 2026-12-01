@@ -4,17 +4,11 @@
 #extension GL_EXT_nonuniform_qualifier : enable
 
 #include "Lights.glsl"
-
 #include "Constants.glsl"
-
 #include "MeshPropertiesBuffer.glsl"
-
 #include "MaterialPropertiesBuffer.glsl" 
-
-#include "SceneDataBuffer.glsl"
-
 #include "MemoryPoolBindings.glsl"
-
+#include "SceneDataBuffer.glsl"
 layout(push_constant) uniform SceneDataPushConstant
 {
     int      MeshBufferIndex;
