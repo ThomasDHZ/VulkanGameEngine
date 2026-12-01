@@ -9,6 +9,7 @@
 #include "MaterialPropertiesBuffer.glsl" 
 #include "MemoryPoolBindings.glsl"
 #include "SceneDataBuffer.glsl"
+
 layout(push_constant) uniform SceneDataPushConstant
 {
     int      MeshBufferIndex;
@@ -24,8 +25,6 @@ layout(push_constant) uniform SceneDataPushConstant
 } sceneDataPushConstant;
 
 SceneDataBuffer sceneData = GetSceneDataBuffer(sceneDataPushConstant.SceneDataBufferPtr);
-
-
 
 layout(location = 0) in vec3 pos;
 layout(location = 0) out vec4 FragColor;

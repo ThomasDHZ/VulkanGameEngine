@@ -1,6 +1,7 @@
 #ifndef MemoryPoolBindingsInclude
 #define MemoryPoolBindingsInclude
 
+
 layout(binding = 1) buffer BindlessBuffer
 {
     uint64_t MeshOffset;
@@ -24,9 +25,6 @@ layout(binding = 1) buffer BindlessBuffer
     uint64_t TextureCubeMapOffset;
     uint TextureCubeMapCount;
     uint TextureCubeMapSize;
-    uint64_t SpriteInstanceOffset;
-    uint SpriteInstanceCount;
-    uint SpriteInstanceSize;
     uint Data[];
 } bindlessBuffer;
 
