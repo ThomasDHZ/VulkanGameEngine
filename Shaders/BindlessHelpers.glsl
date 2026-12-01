@@ -59,79 +59,93 @@ PackedMaterial GetMaterial(uint index)
     return mat;
 }
 
-DirectionalLightBuffer GetDirectionalLight(uint index) 
+DirectionalLightBuffer GetDirectionalLight(uint index)
 {
     DirectionalLightBuffer light;
-    if (index >= bindlessBuffer.DirectionalLightCount) 
+    if (index >= bindlessBuffer.DirectionalLightCount)
     {
-        light.LightColor       = vec3(0.0);
-        light.LightDirection   = vec3(0.0);
-        light.LightIntensity   = 0.0;
-        light.ShadowStrength   = 0.0;
-        light.ShadowBias       = 0.0;
-        light.ShadowSoftness   = 0.0;
-        light.LightActive      = 0;
-        light.LightSpaceMatrix = mat4(1.0f);
+        light.LightColor = vec3(0.0);
+        light.LightDirection = vec3(0.0);
+        light.LightIntensity = 0.0;
+        light.ShadowStrength = 0.0;
+        light.ShadowBias = 0.0;
+        light.ShadowSoftness = 0.0;
+        light.LightActive = 0u;
+        light.LightSpaceMatrix = mat4(1.0);
         return light;
     }
 
-    uint baseByteLocation  = (uint(bindlessBuffer.DirectionalLightOffset - bindlessBuffer.MeshOffset) / 4) + (index * (bindlessBuffer.DirectionalLightSize / 4));
-    light.LightColor       = vec3(uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]));
-    baseByteLocation++;
-    light.LightDirection   = vec3(uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]));
-    light.LightIntensity   = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.ShadowStrength   = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.ShadowBias       = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.ShadowSoftness   = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.LightActive      = bindlessBuffer.Data[baseByteLocation++];
+    uint base = (uint(bindlessBuffer.DirectionalLightOffset - bindlessBuffer.MeshOffset) / 4u)
+        + (index * (bindlessBuffer.DirectionalLightSize / 4u));
+
+    light.LightColor = vec3(uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]));
+    base++; // _pad0
+    light.LightDirection = vec3(uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]));
+    base++; // _pad1
+    light.LightIntensity = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.ShadowStrength = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.ShadowBias = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.ShadowSoftness = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.LightActive = bindlessBuffer.Data[base++];
+    base += 3; // _pad2 _pad3 _pad4
+
     light.LightSpaceMatrix = mat4(
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]));
+        uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]));
     return light;
 }
 
-PointLightBuffer GetPointLight(uint index) 
+PointLightBuffer GetPointLight(uint index)
 {
     PointLightBuffer light;
-    if (index >= bindlessBuffer.PointLightCount) 
+    if (index >= bindlessBuffer.PointLightCount)
     {
-        light.LightPosition    = vec3(0.0);
-        light.LightColor       = vec3(0.0);
-        light.LightRadius      = 0.0;
-        light.LightIntensity   = 0.0;
-        light.ShadowStrength   = 0.0;
-        light.ShadowBias       = 0.0;
-        light.ShadowSoftness   = 0.0;
-        light.LightLayer       = 0;
-        light.LightActive      = 0;
-        for(int x = 0; x < 6; x++)
-        {
-            light.LightSpaceMatrix[x] = mat4(1.0f);
-        }
+        light.LightPosition = vec3(0.0);
+        light.LightColor = vec3(0.0);
+        light.LightRadius = 0.0;
+        light.LightIntensity = 0.0;
+        light.ShadowStrength = 0.0;
+        light.ShadowBias = 0.0;
+        light.ShadowSoftness = 0.0;
+        light.LightLayer = 0;
+        light.LightActive = 0u;
+        for (int i = 0; i < 6; ++i)
+            light.LightSpaceMatrix[i] = mat4(1.0);
         return light;
     }
 
-    uint baseByteLocation  = (uint(bindlessBuffer.PointLightOffset - bindlessBuffer.MeshOffset) / 4) + (index * (bindlessBuffer.PointLightSize / 4));
-    light.LightPosition    = vec3(uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]));
-    baseByteLocation++;
-    light.LightColor       = vec3(uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]));
-    light.LightRadius      = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.LightIntensity   = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.ShadowStrength   = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.ShadowBias       = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.ShadowSoftness   = uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]);
-    light.LightLayer       = int(bindlessBuffer.Data[baseByteLocation++]);
-    light.LightActive      = bindlessBuffer.Data[baseByteLocation++];
-    baseByteLocation += 2;
-    for(int x = 0; x < 6; x++)
+    uint base = (uint(bindlessBuffer.PointLightOffset - bindlessBuffer.MeshOffset) / 4u)
+        + (index * (bindlessBuffer.PointLightSize / 4u));
+
+    light.LightPosition = vec3(uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]));
+    base++; // _pad0
+    light.LightColor = vec3(uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]),
+        uintBitsToFloat(bindlessBuffer.Data[base++]));
+    light.LightRadius = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.LightIntensity = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.ShadowStrength = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.ShadowBias = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.ShadowSoftness = uintBitsToFloat(bindlessBuffer.Data[base++]);
+    light.LightLayer = int(bindlessBuffer.Data[base++]);
+    light.LightActive = bindlessBuffer.Data[base++];
+    base += 2; // _pad1 _pad2
+
+    for (int i = 0; i < 6; ++i)
     {
-        light.LightSpaceMatrix[x] = mat4(
-            uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-            uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-            uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-            uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]));
+        light.LightSpaceMatrix[i] = mat4(
+            uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]),
+            uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]),
+            uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]),
+            uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]), uintBitsToFloat(bindlessBuffer.Data[base++]));
     }
     return light;
 }
