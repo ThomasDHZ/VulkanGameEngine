@@ -331,12 +331,12 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
             .LevelHeightScale = levelSystem.HeightScale,
             .SceneDataBufferPtr = bufferSystem.FindVulkanBuffer(memoryPoolSystem.SceneDataBufferIndex).GpuBufferPtr(),
             .MeshPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[meshSystem.MeshMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
-            .MaterialPropertiesBufferPtr = 0,
-            .DirectionalLightPropertiesBufferPtr = 0,
-            .PointLightPropertiesBufferPtr = 0,
-            .Texture2dHeaderBufferPtr = 0,
-            .Texture3dHeaderBufferPtr = 0,
-            .CubeMapHeaderBufferPtr = 0,
+            .MaterialPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[materialSystem.MaterialMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
+            .DirectionalLightPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
+            .PointLightPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[lightSystem.PointLightMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
+            .Texture2dHeaderBufferPtr = memoryPoolSystem.MemoryPoolMap[textureSystem.Texture2dMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
+            .Texture3dHeaderBufferPtr = memoryPoolSystem.MemoryPoolMap[textureSystem.Texture3dMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
+            .CubeMapHeaderBufferPtr = memoryPoolSystem.MemoryPoolMap[textureSystem.CubeMapMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
             .RenderPassResolution = renderPass.RenderPassResolution(),
             .PushConstantUpdateRules = drawMessage.PushConstantUpdateRules
         };

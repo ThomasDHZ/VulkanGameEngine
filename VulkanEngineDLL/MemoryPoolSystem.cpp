@@ -8,9 +8,22 @@ MemoryPoolSystem& memoryPoolSystem = MemoryPoolSystem::Get();
 
 void MemoryPoolSystem::StartUp()
 {
-    meshSystem.MeshMemoryPoolId = GetNextMemoryPoolId();
-    MemoryPoolMap[meshSystem.MeshMemoryPoolId] = MemoryPool(sizeof(MeshPropertiesStruct), 16, sizeof(GpuMemoryPoolHeader), false);
-    
+    meshSystem.MeshMemoryPoolId              = GetNextMemoryPoolId();
+    materialSystem.MaterialMemoryPoolId      = GetNextMemoryPoolId();
+    lightSystem.DirectionalLightMemoryPoolId = GetNextMemoryPoolId();
+    lightSystem.PointLightMemoryPoolId       = GetNextMemoryPoolId();
+    textureSystem.Texture2dMemoryPoolId      = GetNextMemoryPoolId();
+    textureSystem.Texture3dMemoryPoolId      = GetNextMemoryPoolId();
+    textureSystem.CubeMapMemoryPoolId        = GetNextMemoryPoolId();
+
+    MemoryPoolMap[meshSystem.MeshMemoryPoolId]              = MemoryPool(sizeof(MeshPropertiesStruct) , 16, sizeof(GpuMemoryPoolHeader), false);
+    MemoryPoolMap[materialSystem.MaterialMemoryPoolId]      = MemoryPool(sizeof(GPUMaterial)          , 16, sizeof(GpuMemoryPoolHeader), false);
+    MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId] = MemoryPool(sizeof(DirectionalLight)     , 16, sizeof(GpuMemoryPoolHeader), false);
+    MemoryPoolMap[lightSystem.PointLightMemoryPoolId]       = MemoryPool(sizeof(PointLight)           , 16, sizeof(GpuMemoryPoolHeader), false);
+    MemoryPoolMap[textureSystem.Texture2dMemoryPoolId]      = MemoryPool(sizeof(TextureMetadataHeader), 16, sizeof(GpuMemoryPoolHeader), false);
+    MemoryPoolMap[textureSystem.Texture3dMemoryPoolId]      = MemoryPool(sizeof(TextureMetadataHeader), 16, sizeof(GpuMemoryPoolHeader), false);
+    MemoryPoolMap[textureSystem.CubeMapMemoryPoolId]        = MemoryPool(sizeof(TextureMetadataHeader), 16, sizeof(GpuMemoryPoolHeader), false);
+ 
     std::cout << "MemoryPoolSystem::StartUp() started\n";
     for (int x = 0; x < static_cast<int>(MemoryPoolTypes::kEndofPool); x++)
     {
@@ -353,6 +366,11 @@ uint32 MemoryPoolSystem::AllocateObject(MemoryPoolTypes memoryPoolToUpdate)
 
 void MemoryPoolSystem::UpdateMemoryPool()
 {
+    for (auto& memoryPool : MemoryPoolMap)
+    {
+        memoryPool.second.UpdateMemoryPool(memoryPoolSystem.descripterPool);
+    }
+
     if (IsSceneBufferDirty)
     {
         vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), bufferSystem.FindVulkanBuffer(SceneDataBufferIndex).BufferAllocation(), 0, sizeof(SceneDataBuffer));
@@ -394,24 +412,21 @@ void MemoryPoolSystem::UpdateMemoryPool()
         descripterPool.UpdateDataBufferDescriptorSet(GpuDataBufferIndex, BindlessDataDescriptorBinding);
         IsDescriptorSetDirty = false;
     }
- 
-    auto a = MemoryPoolMap[meshSystem.MeshMemoryPoolId].ObjectList<MeshPropertiesStruct>();
-    auto a0 = &a[0];
-    auto a1 = &a[1];
-    auto a2 = &a[2];
-    auto a3 = &a[3];
-    auto b = 32;
 }
 
 uint32 MemoryPoolSystem::GetNextMemoryPoolId()
 {
+    uint memoryPoolBufferIndex;
     if (!FreeMemoryPoolIds.empty())
     {
-        uint32 id = FreeMemoryPoolIds.back();
+        memoryPoolBufferIndex = FreeMemoryPoolIds.back();
         FreeMemoryPoolIds.pop_back();
-        return id;
     }
-    return FreeMemoryPoolIds.size();
+    else
+    {
+        memoryPoolBufferIndex = NextMemoryPoolIndex++;
+    }
+    return memoryPoolBufferIndex;
 }
 
 void MemoryPoolSystem::RefreshGpuHeaderCounts()

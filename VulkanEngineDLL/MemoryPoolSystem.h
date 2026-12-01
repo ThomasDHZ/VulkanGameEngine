@@ -145,6 +145,7 @@ private:
 
 	UnorderedMap<MemoryPoolTypes, MemoryPoolSubBufferHeader> MemorySubPoolHeader;
 
+	uint													 NextMemoryPoolIndex = 0;
 	Vector<uint32>											 FreeMemoryPoolIds;
 	uint32													 GetNextMemoryPoolId();
 

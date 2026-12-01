@@ -84,6 +84,7 @@ private:
         UnorderedMap<uint32, VkGuid> PoolIndexToGuid;
 
     public:
+        uint32                       MaterialMemoryPoolId = UINT32_MAX;
 
          VkGuid LoadMaterial(const String& materialPath);
          VkGuid LoadMaterial(const nlohmann::json& json);

@@ -32,18 +32,21 @@ private:
     LightSystem(LightSystem&&) = delete;
     LightSystem& operator=(LightSystem&&) = delete;
 
-     void                     UpdateDirectionalLightViewProjection(DirectionalLightComponent& lightComponent);
-     void                     UpdatePointLightViewProjection(PointLightComponent& lightComponent);
+    void                     UpdateDirectionalLightViewProjection(DirectionalLightComponent& lightComponent);
+    void                     UpdatePointLightViewProjection(PointLightComponent& lightComponent);
 
 public:
-     uint32                   LoadLight(const nlohmann::json& json);
-     void                     Update();
-     uint32                   AllocateLight(GameObjectTypeEnum lightType);
-     DirectionalLight&        GetDirectionalLight(uint directionalLightId);
-     PointLight&              GetPointLight(uint pointLightId);
+    uint32                   DirectionalLightMemoryPoolId = UINT32_MAX;
+    uint32                   PointLightMemoryPoolId = UINT32_MAX;
 
-      uint                    FindDirectionalLightIndex(void* ptr);
-      uint                    FindPointLightIndex(void* ptr);
+    uint32                   LoadLight(const nlohmann::json& json);
+    void                     Update();
+    uint32                   AllocateLight(GameObjectTypeEnum lightType);
+    DirectionalLight&        GetDirectionalLight(uint directionalLightId);
+    PointLight&              GetPointLight(uint pointLightId);
+
+    uint                     FindDirectionalLightIndex(void* ptr);
+    uint                     FindPointLightIndex(void* ptr);
 };
 ENGINE_DLL_EXPORT extern  LightSystem& lightSystem;
 inline LightSystem& LightSystem::Get()

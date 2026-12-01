@@ -65,6 +65,10 @@ private:
 
 public:
 
+    uint32                   Texture2dMemoryPoolId = UINT32_MAX;
+    uint32                   Texture3dMemoryPoolId = UINT32_MAX;
+    uint32                   CubeMapMemoryPoolId   = UINT32_MAX;
+
     Vector<Texture>                                                TextureList;
     Vector<Texture>                                                Texture3DList;
     Vector<Texture>                                                CubeMapTextureList;

@@ -339,7 +339,6 @@ void MeshSystem::Update(const float& deltaTime)
 			mesh.IsMaterialDirty = false;
 		}
 	}
-	memoryPoolSystem.MemoryPoolMap[meshSystem.MeshMemoryPoolId].UpdateMemoryPool(memoryPoolSystem.descripterPool);
 }
 
 void MeshSystem::Destroy(uint meshId)
