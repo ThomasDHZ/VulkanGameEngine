@@ -104,7 +104,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Includes", "Includes", "{CB
 		Shaders\Includes\MemoryPoolBindings.glsl = Shaders\Includes\MemoryPoolBindings.glsl
 		Shaders\MeshPropertiesBuffer.glsl = Shaders\MeshPropertiesBuffer.glsl
 		Shaders\SceneDataBuffer.glsl = Shaders\SceneDataBuffer.glsl
-		Shaders\SprintInstance.glsl = Shaders\SprintInstance.glsl
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "GameShaders", "GameShaders", "{C8319AC3-B638-4E8F-8885-9C1B93547028}"

@@ -42,3 +42,4 @@ SceneDataBuffer GetSceneDataBuffer(uint64_t bufferPtr)
     return ref.data;
 }
 #endif
+

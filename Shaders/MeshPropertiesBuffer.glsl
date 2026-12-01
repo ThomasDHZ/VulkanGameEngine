@@ -27,3 +27,4 @@ MeshProperitiesBuffer GetMeshProperitiesBuffer(uint64_t bufferPtr, uint index)
     return ref.data[index];
 }
 #endif
+

@@ -263,3 +263,4 @@ float Pack8bitPair(float high, float low)
     uint u_low  = uint(low  * 255.0 + 0.5) & 0xFFu;
     return float((u_high << 8) | u_low) / 65535.0;
 }
+

@@ -50,7 +50,7 @@ bool ShaderSystem::CompileShaders(const String& fileDirectory, const String& out
      }
 #endif
 
-     const String baseCmd = glslc + " --target-env=vulkan1.3" + " --target-spv=spv1.6" + " -g -O0";
+     const String baseCmd = glslc + " --target-env=vulkan1.3" + " --target-spv=spv1.6" + " -g -O0" + " -I \"" + fileDirectory + "\"";
      for (const auto& srcPath : shaderFiles)
      {
          String extention = fileSystem.GetFileExtention(srcPath.c_str());
