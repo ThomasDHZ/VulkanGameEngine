@@ -45,8 +45,6 @@ layout(location = 10) in vec3       PS_N;
 layout(location = 0) out vec4 outAlphaColor;
 layout(location = 1) out vec4 outAlphaBloom;
 
-#include "BindlessHelpers.glsl"
-
 const float IBL_EXPOSURE = 2.5;
 const float kFeatureEps  = 1e-3;
 const uint FEAT_COAT         = 1u << 0;

@@ -1,21 +1,6 @@
 #ifndef MemoryPoolBindingsInclude
 #define MemoryPoolBindingsInclude
-
-layout(binding = 1) buffer BindlessBuffer
-{
-    uint64_t Texture2DOffset;
-    uint Texture2DCount;
-    uint Texture2DSize;
-    uint64_t Texture3DOffset;
-    uint Texture3DCount;
-    uint Texture3DSize;
-    uint64_t TextureCubeMapOffset;
-    uint TextureCubeMapCount;
-    uint TextureCubeMapSize;
-    uint Data[];
-} bindlessBuffer;
-
+layout(binding = 0) uniform sampler2D TextureMap[];
+layout(binding = 1) uniform sampler3D Texture3DMap[];
 layout(binding = 2) uniform samplerCube CubeMap[];
-layout(binding = 3) uniform sampler2D TextureMap[];
-layout(binding = 4) uniform sampler3D Texture3DMap[];
 #endif

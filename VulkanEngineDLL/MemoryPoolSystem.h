@@ -157,11 +157,11 @@ private:
 
 public:
 
-	static constexpr uint									 SceneDataDescriptorBinding = 0;
-	static constexpr uint									 BindlessDataDescriptorBinding = 1;
+	static constexpr uint									 Texture2DBinding = 0;
+	static constexpr uint									 Texture3DBinding = 1;
 	static constexpr uint									 CubeMapDescriptorBinding = 2;
-	static constexpr uint									 Texture2DBinding = 3;
-	static constexpr uint									 Texture3DBinding = 4;
+	static constexpr uint									 SceneDataDescriptorBinding = 3;
+	static constexpr uint									 BindlessDataDescriptorBinding = 4;
 
 	static constexpr size_t									 Texture2DInitialCapacity = 4096;
 	static constexpr uint32									 Texture3DInitialCapacity = 128; 
@@ -188,11 +188,7 @@ public:
 	//void													 SortSpriteInstancePool();
 	void													 FreeObject(MemoryPoolTypes memoryPoolToUpdate, uint32 index);
 	void													 ResetMemoryPool();
-	
-	GPUMaterial&											 UpdateMaterial(uint32 index);
-	TextureMetadataHeader&									 UpdateTexture2DMetadataHeader(uint32 index);
-	TextureMetadataHeader&									 UpdateTexture3DMetadataHeader(uint32 index);
-	TextureMetadataHeader&									 UpdateTextureCubeMapMetadataHeader(uint32 index);
+
 	//SpriteInstance&											 UpdateSpriteInstance(uint32 index);
 	SceneDataBuffer&										 UpdateSceneDataBuffer();
 

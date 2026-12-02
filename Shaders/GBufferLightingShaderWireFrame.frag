@@ -35,8 +35,6 @@ layout(location = 1) in vec2 TexCoords;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outBloom;
 
-#include "BindlessHelpers.glsl"
-
 void main()
 {
     outColor      = vec4(1.0f);

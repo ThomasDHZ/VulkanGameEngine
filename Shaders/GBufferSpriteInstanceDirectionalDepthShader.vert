@@ -65,7 +65,6 @@ layout(constant_id = 12) const uint VertexAttributeLocation9 = 0;
 layout(constant_id = 14) const uint VertexAttributeLocation10 = 0;
 
 #include "Constants.glsl"
-#include "BindlessHelpers.glsl"
 
 struct Vertex2D
 {

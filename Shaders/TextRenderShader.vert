@@ -62,8 +62,6 @@ layout(constant_id = 13) const uint VertexInputRateLocation9 = 1;
 layout(constant_id = 14) const uint VertexAttributeLocation10 = 0;
 layout(constant_id = 15) const uint VertexInputRateLocation10 = 1;
 
-#include "BindlessHelpers.glsl"
-
 struct Vertex2D
 {
 	vec2 Position;

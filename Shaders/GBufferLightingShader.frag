@@ -44,7 +44,6 @@ layout(location = 0) in vec2 TexCoords;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outBloom;
 
-#include "BindlessHelpers.glsl"
 
 const float IBL_EXPOSURE = 0.8f;
 const float kFeatureEps  = 1e-3;

@@ -40,8 +40,6 @@ layout(location = 8)  in vec3       PS_T;
 layout(location = 9)  in vec3       PS_B;
 layout(location = 10) in vec3       PS_N;
 
-#include "BindlessHelpers.glsl"
-
 void main()
 {
     PackedMaterial packedMaterial = GetMaterialProperitiesBuffer(directionalLightSceneDataDepthBuffer.MaterialPropertiesBufferPtr, PS_MaterialId);

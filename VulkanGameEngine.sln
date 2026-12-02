@@ -96,7 +96,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "LevelEditorShaders", "Level
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Includes", "Includes", "{CB921F9C-0640-4B3C-B4F0-4403F1FD58E1}"
 	ProjectSection(SolutionItems) = preProject
-		Shaders\BindlessHelpers.glsl = Shaders\BindlessHelpers.glsl
 		Shaders\Constants.glsl = Shaders\Constants.glsl
 		Shaders\Lights.glsl = Shaders\Lights.glsl
 		Shaders\MaterialPropertiesBuffer.glsl = Shaders\MaterialPropertiesBuffer.glsl

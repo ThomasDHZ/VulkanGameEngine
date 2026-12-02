@@ -123,39 +123,6 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
     descripterPool = VulkanBoundDescriptorSet(16);
     descripterPool.AddDescriptorSetBindings(Vector<VulkanDescriptorSet>
     {
-        VulkanDescriptorSet
-        {
-            .Binding = SceneDataDescriptorBinding,
-            .DescriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-            .DescriptorCount = 1,
-            .DescriptorPoolCount = 256,
-            .StageFlags = VK_SHADER_STAGE_ALL,
-            .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
-            .pBindings = nullptr,
-            .pImmutableSamplers = nullptr
-        },
-            VulkanDescriptorSet
-        {
-            .Binding = BindlessDataDescriptorBinding,
-            .DescriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-            .DescriptorCount = 1,
-            .DescriptorPoolCount = 256,
-            .StageFlags = VK_SHADER_STAGE_ALL,
-            .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
-            .pBindings = nullptr,
-            .pImmutableSamplers = nullptr
-        },
-            VulkanDescriptorSet
-        {
-            .Binding = CubeMapDescriptorBinding,
-            .DescriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-            .DescriptorCount = TextureCubeMapInitialCapacity,
-            .DescriptorPoolCount = TextureCubeMapInitialCapacity,
-            .StageFlags = VK_SHADER_STAGE_ALL,
-            .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
-            .pBindings = nullptr,
-            .pImmutableSamplers = nullptr
-        },
             VulkanDescriptorSet
         {
             .Binding = Texture2DBinding,
@@ -177,7 +144,40 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
             .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
             .pBindings = nullptr,
             .pImmutableSamplers = nullptr
-        }
+        },
+            VulkanDescriptorSet
+        {
+            .Binding = CubeMapDescriptorBinding,
+            .DescriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+            .DescriptorCount = TextureCubeMapInitialCapacity,
+            .DescriptorPoolCount = TextureCubeMapInitialCapacity,
+            .StageFlags = VK_SHADER_STAGE_ALL,
+            .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
+            .pBindings = nullptr,
+            .pImmutableSamplers = nullptr
+        },
+                VulkanDescriptorSet
+        {
+            .Binding = SceneDataDescriptorBinding,
+            .DescriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+            .DescriptorCount = 1,
+            .DescriptorPoolCount = 256,
+            .StageFlags = VK_SHADER_STAGE_ALL,
+            .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
+            .pBindings = nullptr,
+            .pImmutableSamplers = nullptr
+        },
+                VulkanDescriptorSet
+        {
+            .Binding = BindlessDataDescriptorBinding,
+            .DescriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+            .DescriptorCount = 1,
+            .DescriptorPoolCount = 256,
+            .StageFlags = VK_SHADER_STAGE_ALL,
+            .DescriptorBindingFlags = VkDescriptorBindingFlags{ VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT },
+            .pBindings = nullptr,
+            .pImmutableSamplers = nullptr
+        },
     });
     descripterPool.BuildDescriptorSets();
     descripterPool.UpdateDataBufferDescriptorSet(memoryPoolSystem.SceneDataBufferIndex, SceneDataDescriptorBinding);
@@ -335,42 +335,6 @@ void MemoryPoolSystem::UpdateMemoryPool()
         vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), bufferSystem.FindVulkanBuffer(SceneDataBufferIndex).BufferAllocation(), 0, sizeof(SceneDataBuffer));
         IsSceneBufferDirty = false;
     }
-    if (!MappedBufferPtr) return;
-
-    VulkanBuffer& buffer = bufferSystem.FindVulkanBuffer(GpuDataBufferIndex);
-    const VkDeviceSize atom = vulkan.Device().GetPhysicalDeviceProperties(vulkan.PhysicalDevice()).limits.nonCoherentAtomSize;
-    const VkDeviceSize allocationSize = GpuDataBufferMemoryPoolSize;
-
-    auto flushRange = [&](VkDeviceSize start, VkDeviceSize len)
-        {
-            if (len == 0 || start >= allocationSize) return;
-
-            VkDeviceSize end = std::min(start + len, allocationSize);
-            VkDeviceSize alignedStart = start & ~(atom - 1);
-            VkDeviceSize alignedEnd = (end + atom - 1) & ~(atom - 1);
-            alignedEnd = std::min(alignedEnd, (allocationSize + atom - 1) & ~(atom - 1));
-            vmaFlushAllocation(bufferSystem.VmaAllocatorHandle(), buffer.BufferAllocation(), alignedStart, alignedEnd - alignedStart);
-        };
-
-    for (auto& [type, sub] : MemorySubPoolHeader)
-    {
-        if (!sub.IsDirty) continue;
-        flushRange(sub.Offset, static_cast<VkDeviceSize>(sub.Capacity) * sub.Size);
-        sub.IsDirty = false;
-    }
-
-    if (IsHeaderDirty)
-    {
-        memcpy(MappedBufferPtr, &GpuDataMemoryPoolHeader, sizeof(MemoryPoolBufferHeader));
-        flushRange(0, sizeof(MemoryPoolBufferHeader));
-        IsHeaderDirty = false;
-    }
-
-    if (IsDescriptorSetDirty)
-    {
-        descripterPool.UpdateDataBufferDescriptorSet(GpuDataBufferIndex, BindlessDataDescriptorBinding);
-        IsDescriptorSetDirty = false;
-    }
 }
 
 uint32 MemoryPoolSystem::GetNextMemoryPoolId()
@@ -439,36 +403,6 @@ void MemoryPoolSystem::UpdateMemoryPoolHeader(MemoryPoolTypes memoryPoolTypeToUp
     };
 }
 
-TextureMetadataHeader& MemoryPoolSystem::UpdateTexture2DMetadataHeader(uint32 index)
-{
-    MemoryPoolSubBufferHeader& sub = MemorySubPoolHeader[kTexture2DMetadataBuffer];
-    if (index >= sub.Capacity || index >= sub.IsSlotActive.size() || !sub.IsSlotActive[index]) throw std::runtime_error("Invalid texture metadata index");
-
-    uint32 offset = sub.Offset + (index * sizeof(TextureMetadataHeader));
-    sub.IsDirty = true;
-    return *reinterpret_cast<TextureMetadataHeader*>(static_cast<byte*>(MappedBufferPtr) + offset);
-}
-
-TextureMetadataHeader& MemoryPoolSystem::UpdateTexture3DMetadataHeader(uint32 index)
-{
-    MemoryPoolSubBufferHeader& sub = MemorySubPoolHeader[kTexture3DMetadataBuffer];
-    if (index >= sub.Capacity || index >= sub.IsSlotActive.size() || !sub.IsSlotActive[index]) throw std::runtime_error("Invalid texture metadata index");
-
-    uint32 offset = sub.Offset + (index * sizeof(TextureMetadataHeader));
-    sub.IsDirty = true;
-    return *reinterpret_cast<TextureMetadataHeader*>(static_cast<byte*>(MappedBufferPtr) + offset);
-}
-
-TextureMetadataHeader& MemoryPoolSystem::UpdateTextureCubeMapMetadataHeader(uint32 index)
-{
-    MemoryPoolSubBufferHeader& sub = MemorySubPoolHeader[kTextureCubeMapMetadataBuffer];
-    if (index >= sub.Capacity || index >= sub.IsSlotActive.size() || !sub.IsSlotActive[index]) throw std::runtime_error("Invalid texture metadata index");
-
-    uint32 offset = sub.Offset + (index * sizeof(TextureMetadataHeader));
-    sub.IsDirty = true;
-    return *reinterpret_cast<TextureMetadataHeader*>(static_cast<byte*>(MappedBufferPtr) + offset);
-}
-
 SceneDataBuffer& MemoryPoolSystem::UpdateSceneDataBuffer()
 {
     IsSceneBufferDirty = true;
@@ -480,28 +414,12 @@ uint32 MemoryPoolSystem::AddToMemoryPool(VulkanTexture& texture)
     if (texture.IsCubeMap())
     {
         uint32 gpuTextureIndex = memoryPoolSystem.AllocateObject(kTextureCubeMapMetadataBuffer);
-        TextureMetadataHeader& textureMetaDataHeader = memoryPoolSystem.UpdateTextureCubeMapMetadataHeader(gpuTextureIndex);
-        textureMetaDataHeader.Width = texture.TextureSize().x;
-        textureMetaDataHeader.Height = texture.TextureSize().y;
-        textureMetaDataHeader.Depth = texture.TextureSize().z;
-        textureMetaDataHeader.MipLevels = texture.MipMapLevels();
-        textureMetaDataHeader.LayerCount = texture.TextureArrayLayers();
-        textureMetaDataHeader.Format = (uint32)texture.TextureImageLayout();
-        textureMetaDataHeader.Type = 1;
         memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.CubeMapDescriptorBinding);
         return gpuTextureIndex;
     }
     else
     {
         uint32 gpuTextureIndex = memoryPoolSystem.AllocateObject(kTexture2DMetadataBuffer);
-        TextureMetadataHeader& textureMetaDataHeader = memoryPoolSystem.UpdateTexture2DMetadataHeader(gpuTextureIndex);
-        textureMetaDataHeader.Width = texture.TextureSize().x;
-        textureMetaDataHeader.Height = texture.TextureSize().y;
-        textureMetaDataHeader.Depth = texture.TextureSize().z;
-        textureMetaDataHeader.MipLevels = texture.MipMapLevels();
-        textureMetaDataHeader.LayerCount = texture.TextureArrayLayers();
-        textureMetaDataHeader.Format = (uint32)texture.TextureImageLayout();
-        textureMetaDataHeader.Type = 0;
         memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.Texture2DBinding);
         return gpuTextureIndex;
     }

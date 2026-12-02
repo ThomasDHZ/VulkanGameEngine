@@ -48,8 +48,6 @@ layout(location = 5) out vec4 outFeatureB;      //R16G16B16A16_UNORM
 layout(location = 6) out vec4 outFeatureC;      //R16G16B16A16_UNORM
 layout(location = 7) out vec4 outEmission;      //R16G16B16A16_SFLOAT
 
-#include "BindlessHelpers.glsl"
-
 void main() 
 {
     outPosition   = vec4(WorldPos, 1.0);

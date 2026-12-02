@@ -51,8 +51,6 @@ layout(location = 5) out vec4 outFeatureB;
 layout(location = 6) out vec4 outFeatureC;
 layout(location = 7) out vec4 outEmission;
 
-#include "BindlessHelpers.glsl"
-
 float SampleHeight(uint heightIdx, vec2 uv)
 {
     return textureLod(TextureMap[heightIdx], uv, 0.0).a;

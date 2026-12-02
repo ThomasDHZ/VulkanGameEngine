@@ -39,7 +39,6 @@ layout(location = 10) in vec3       PS_N;
 
 layout(location = 0) out vec4 outGameObjectId; 
 
-#include "BindlessHelpers.glsl"
 #define UINT_MAX 4294967295u
 void main() 
 {

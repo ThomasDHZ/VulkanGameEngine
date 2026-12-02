@@ -35,7 +35,7 @@ layout(location = 0) in  vec3 WorldPos;
 layout(location = 1) in  vec2 TexCoords;
 
 layout(location = 0) out vec4 OutColor;
-#include "BindlessHelpers.glsl"
+
 const uint NO_MAP = 0xFFFFFFFFu;
 void main()
 {

@@ -44,8 +44,6 @@ layout(location = 5) out vec4 outFeatureB;      // R16G16B16A16_UNORM
 layout(location = 6) out vec4 outFeatureC;      // R16G16B16A16_UNORM
 layout(location = 7) out vec4 outEmission;      // R16G16B16A16_SFLOAT
 
-#include "BindlessHelpers.glsl"
-
 float SampleHeight(uint heightIdx, vec2 uv)
 {
     return textureLod(TextureMap[heightIdx], uv, 0.0).a;

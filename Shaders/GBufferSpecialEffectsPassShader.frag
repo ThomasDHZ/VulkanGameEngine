@@ -33,9 +33,6 @@ layout(location = 1) out vec4 outAlphaBloom;
 layout(set = 1, binding = 0, input_attachment_index = 0) uniform subpassInput LightingColor;
 layout(set = 1, binding = 1, input_attachment_index = 1) uniform subpassInput LightingBloom;
 
-
-#include "BindlessHelpers.glsl"
-
 const float IBL_EXPOSURE = 2.5;
 const float kFeatureEps  = 1e-3;
 const uint FEAT_COAT         = 1u << 0;

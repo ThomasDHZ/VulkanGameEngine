@@ -33,8 +33,6 @@ SceneDataBuffer sceneData = GetSceneDataBuffer(directionalLightSceneDataDepthBuf
 layout(location = 0) in vec3 WorldPos;
 layout(location = 1) in vec2 TexCoords;
 
-#include "BindlessHelpers.glsl"
-
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(directionalLightSceneDataDepthBuffer.MeshPropertiesBufferPtr, directionalLightSceneDataDepthBuffer.MeshBufferIndex);

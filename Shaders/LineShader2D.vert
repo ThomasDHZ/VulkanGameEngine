@@ -35,9 +35,6 @@ layout (location = 1)  in vec4  VS_Color;
 layout (location = 0) out vec3  PS_Position;
 layout (location = 1) out vec4  PS_Color;
 
-
-#include "BindlessHelpers.glsl"
-
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);

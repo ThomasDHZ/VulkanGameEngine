@@ -34,8 +34,6 @@ layout (location = 1)  in vec4  PS_Color;
 
 layout(location = 0) out vec4 outColor;
 
-#include "BindlessHelpers.glsl"
-
 void main()
 {
     outColor = PS_Position;

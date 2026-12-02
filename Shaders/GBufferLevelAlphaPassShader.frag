@@ -37,7 +37,6 @@ layout(location = 4) in vec3  PS_N;
 layout(location = 0) out vec4 outAlphaColor;
 layout(location = 1) out vec4 outAlphaBloom;
 
-#include "BindlessHelpers.glsl"
 #include "MaterialPropertiesBuffer.glsl"
 
 const float IBL_EXPOSURE = 2.5;

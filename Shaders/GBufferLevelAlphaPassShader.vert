@@ -38,8 +38,6 @@ layout (location = 2) out vec3  PS_T;
 layout (location = 3) out vec3  PS_B;
 layout (location = 4) out vec3  PS_N;
 
-#include "BindlessHelpers.glsl"
-
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);

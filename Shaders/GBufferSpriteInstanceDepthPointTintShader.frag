@@ -39,8 +39,6 @@ layout(location = 3)  in flat vec4  PS_UVOffset;
 
 layout(location = 0) out vec4 OutColor;
 
-#include "BindlessHelpers.glsl"
-
 const float IBL_EXPOSURE = 2.5;
 const float kFeatureEps  = 1e-3;
 const uint FEAT_COAT         = 1u << 0;
