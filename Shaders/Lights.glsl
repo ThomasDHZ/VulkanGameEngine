@@ -110,7 +110,8 @@ float DirectionalShadow(SceneDataBuffer sceneData, DirectionalLightBuffer light,
 vec3 DirectionalLightFunc(uint64_t directionalLightBufferPtr, SceneDataBuffer sceneData, vec3 F0, vec3 V, Material material)
 {
     vec3 Lo = vec3(0.0);
-    for (uint x = 0; x < 2; ++x)
+    DirectionalLightProperitiesBufferRef ref = DirectionalLightProperitiesBufferRef(directionalLightBufferPtr);
+    for (uint x = 0; x < ref.Header.ObjectCount; ++x)
     {
         const DirectionalLightBuffer light = GetDirectionalLightProperitiesBuffer(directionalLightBufferPtr, x);
         if (light.LightActive != 1u) continue;
@@ -168,7 +169,9 @@ vec3 DirectionalLightFunc(uint64_t directionalLightBufferPtr, SceneDataBuffer sc
 vec3 PointLightFunc(uint64_t pointLightBufferPtr, SceneDataBuffer sceneData, vec3 F0, vec3 V, Material material, uint pointLightViewIndex)
 {
     vec3 Lo = vec3(0.0);
-    for (uint x = 0; x < bindlessBuffer.PointLightCount; ++x)
+
+    PointLightProperitiesBufferRef ref = PointLightProperitiesBufferRef(pointLightBufferPtr);
+    for (uint x = 0; x < ref.Header.ObjectCount; ++x)
     {
         const PointLightBuffer light = GetPointLightProperitiesBuffer(pointLightBufferPtr, x);
         if (light.LightActive != 1u) continue;
