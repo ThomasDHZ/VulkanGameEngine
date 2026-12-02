@@ -23,9 +23,6 @@ layout(push_constant) uniform SceneDataPushConstant
     uint64_t MaterialPropertiesBufferPtr; 
     uint64_t DirectionalLightPropertiesBufferPtr; 
     uint64_t PointLightPropertiesBufferPtr; 
-    uint64_t Texture2dHeaderBufferPtr; 
-    uint64_t Texture3dHeaderBufferPtr; 
-    uint64_t CubeMapHeaderBufferPtr;
 } sceneDataPushConstant;
 
 SceneDataBuffer sceneData = GetSceneDataBuffer(sceneDataPushConstant.SceneDataBufferPtr);

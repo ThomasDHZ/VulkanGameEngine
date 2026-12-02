@@ -334,9 +334,6 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
             .MaterialPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[materialSystem.MaterialMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
             .DirectionalLightPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
             .PointLightPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[lightSystem.PointLightMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
-            .Texture2dHeaderBufferPtr = memoryPoolSystem.MemoryPoolMap[textureSystem.Texture2dMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
-            .Texture3dHeaderBufferPtr = memoryPoolSystem.MemoryPoolMap[textureSystem.Texture3dMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
-            .CubeMapHeaderBufferPtr = memoryPoolSystem.MemoryPoolMap[textureSystem.CubeMapMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
             .RenderPassResolution = renderPass.RenderPassResolution(),
             .PushConstantUpdateRules = drawMessage.PushConstantUpdateRules
         };

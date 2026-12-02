@@ -17,9 +17,6 @@ struct PushConstantContext
     VkDeviceAddress                 MaterialPropertiesBufferPtr = 0;
     VkDeviceAddress                 DirectionalLightPropertiesBufferPtr = 0;
     VkDeviceAddress                 PointLightPropertiesBufferPtr = 0;
-    VkDeviceAddress                 Texture2dHeaderBufferPtr = 0;
-    VkDeviceAddress                 Texture3dHeaderBufferPtr = 0;
-    VkDeviceAddress                 CubeMapHeaderBufferPtr = 0;
     ivec2                           RenderPassResolution = { 0, 0 };     // base resolution before mip
     Vector<PushConstantUpdateRule>  PushConstantUpdateRules;
 };

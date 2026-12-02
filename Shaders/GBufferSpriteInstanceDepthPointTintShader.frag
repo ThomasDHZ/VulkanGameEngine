@@ -25,9 +25,6 @@ layout(push_constant) uniform PointLightSceneDataDepthBuffer
     uint64_t MaterialPropertiesBufferPtr; 
     uint64_t DirectionalLightPropertiesBufferPtr; 
     uint64_t PointLightPropertiesBufferPtr; 
-    uint64_t Texture2dHeaderBufferPtr; 
-    uint64_t Texture3dHeaderBufferPtr; 
-    uint64_t CubeMapHeaderBufferPtr;
 } pointLightSceneDataDepthBuffer;
 
 SceneDataBuffer sceneData = GetSceneDataBuffer(pointLightSceneDataDepthBuffer.SceneDataBufferPtr);
