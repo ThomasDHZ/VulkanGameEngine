@@ -1,24 +1,3 @@
-MeshProperitiesBuffer GetMesh(uint index) 
-{
-    MeshProperitiesBuffer mesh;
-    if (index >= bindlessBuffer.MeshCount) 
-    {
-        mesh.MaterialIndex = 0u;
-        mesh.MeshLayerIndex = 0;
-        mesh.MeshTransform = mat4(1.0);
-        return mesh;
-    }
-
-    uint baseByteLocation = (uint(bindlessBuffer.MeshOffset - bindlessBuffer.MeshOffset) / 4) + (index * (bindlessBuffer.MeshSize / 4));
-    mesh.MaterialIndex = bindlessBuffer.Data[baseByteLocation++];
-    mesh.MeshLayerIndex = int(bindlessBuffer.Data[baseByteLocation++]);
-    mesh.MeshTransform = mat4(
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]),
-        uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]), uintBitsToFloat(bindlessBuffer.Data[baseByteLocation++]));
-    return mesh;
-}
 
 PackedMaterial GetMaterial(uint index)
 {
@@ -39,7 +18,7 @@ PackedMaterial GetMaterial(uint index)
     mat.AlphaCutOff                                          = 0.0f;
     if (index >= bindlessBuffer.MaterialCount) return mat;
 
-    uint offset                                              = (uint(bindlessBuffer.MaterialOffset - bindlessBuffer.MeshOffset) / 4u) + index * (bindlessBuffer.MaterialSize / 4u);
+    uint offset                                              = (uint(bindlessBuffer.MaterialOffset - bindlessBuffer.MaterialOffset) / 4u) + index * (bindlessBuffer.MaterialSize / 4u);
     mat.AlbedoTextureId                                      = bindlessBuffer.Data[offset++];
     mat.NormalTextureId                                      = bindlessBuffer.Data[offset++];
     mat.MroTextureId                                         = bindlessBuffer.Data[offset++];
@@ -59,7 +38,6 @@ PackedMaterial GetMaterial(uint index)
     return mat;
 }
 
-
 TextureMetadata Get2DTextureMetadata(uint index)
 {
     TextureMetadata textureMetaData;
@@ -76,7 +54,7 @@ TextureMetadata Get2DTextureMetadata(uint index)
         return textureMetaData;
     }
 
-    uint baseByteLocation = (uint(bindlessBuffer.Texture2DOffset - bindlessBuffer.MeshOffset) / 4) + (index * (bindlessBuffer.Texture2DSize / 4));
+    uint baseByteLocation = (uint(bindlessBuffer.Texture2DOffset - bindlessBuffer.MaterialOffset) / 4) + (index * (bindlessBuffer.Texture2DSize / 4));
     textureMetaData.Width       = bindlessBuffer.Data[baseByteLocation++];
     textureMetaData.Height      = bindlessBuffer.Data[baseByteLocation++];
     textureMetaData.Depth       = bindlessBuffer.Data[baseByteLocation++];
@@ -104,7 +82,7 @@ TextureMetadata Get3DTextureMetadata(uint index)
         return textureMetaData;
     }
 
-    uint baseByteLocation = (uint(bindlessBuffer.Texture3DOffset - bindlessBuffer.MeshOffset) / 4) + (index * (bindlessBuffer.Texture3DSize / 4));
+    uint baseByteLocation = (uint(bindlessBuffer.Texture3DOffset - bindlessBuffer.MaterialOffset) / 4) + (index * (bindlessBuffer.Texture3DSize / 4));
     textureMetaData.Width       = bindlessBuffer.Data[baseByteLocation++];
     textureMetaData.Height      = bindlessBuffer.Data[baseByteLocation++];
     textureMetaData.Depth       = bindlessBuffer.Data[baseByteLocation++];
@@ -132,7 +110,7 @@ TextureMetadata GetCubeMapTextureMetadata(uint index)
         return textureMetaData;
     }
 
-    uint baseByteLocation = (uint(bindlessBuffer.TextureCubeMapOffset - bindlessBuffer.MeshOffset) / 4) + (index * (bindlessBuffer.TextureCubeMapSize / 4));
+    uint baseByteLocation = (uint(bindlessBuffer.TextureCubeMapOffset - bindlessBuffer.MaterialOffset) / 4) + (index * (bindlessBuffer.TextureCubeMapSize / 4));
     textureMetaData.Width       = bindlessBuffer.Data[baseByteLocation++];
     textureMetaData.Height      = bindlessBuffer.Data[baseByteLocation++];
     textureMetaData.Depth       = bindlessBuffer.Data[baseByteLocation++];

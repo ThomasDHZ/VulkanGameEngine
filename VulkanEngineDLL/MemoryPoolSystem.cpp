@@ -30,42 +30,12 @@ void MemoryPoolSystem::StartUp()
         MemoryPoolTypes type = (MemoryPoolTypes)x;
         switch (x)
         {
-        case MemoryPoolTypes::kMeshBuffer:
-            MemorySubPoolHeader[type] = MemoryPoolSubBufferHeader{
-                .ActiveCount = 0,
-                .Capacity = MeshInitialCapacity,
-                .Size = sizeof(MeshPropertiesStruct),
-                .IsSlotActive = Vector<byte>(MeshInitialCapacity, 0x00),
-                .FreeIndices = Vector<uint32>(),
-                .IsDirty = true
-            };
-            break;
         case MemoryPoolTypes::kMaterialBuffer:
             MemorySubPoolHeader[type] = MemoryPoolSubBufferHeader{
                 .ActiveCount = 0,
                 .Capacity = MaterialInitialCapacity,
                 .Size = sizeof(GPUMaterial),
                 .IsSlotActive = Vector<byte>(MaterialInitialCapacity, 0x00),
-                .FreeIndices = Vector<uint32>(),
-                .IsDirty = true
-            };
-            break;
-        case MemoryPoolTypes::kDirectionalLightBuffer:
-            MemorySubPoolHeader[type] = MemoryPoolSubBufferHeader{
-                .ActiveCount = 0,
-                .Capacity = DirectionalLightInitialCapacity,
-                .Size = sizeof(DirectionalLight),
-                .IsSlotActive = Vector<byte>(DirectionalLightInitialCapacity, 0x00),
-                .FreeIndices = Vector<uint32>(),
-                .IsDirty = true
-            };
-            break;
-        case MemoryPoolTypes::kPointLightBuffer:
-            MemorySubPoolHeader[type] = MemoryPoolSubBufferHeader{
-                .ActiveCount = 0,
-                .Capacity = PointLightInitialCapacity,
-                .Size = sizeof(PointLight),
-                .IsSlotActive = Vector<byte>(PointLightInitialCapacity, 0x00),
                 .FreeIndices = Vector<uint32>(),
                 .IsDirty = true
             };
@@ -103,7 +73,7 @@ void MemoryPoolSystem::StartUp()
         }
     }
 
-    UpdateMemoryPoolHeader(MemoryPoolTypes::kMeshBuffer, MeshInitialCapacity);
+    UpdateMemoryPoolHeader(MemoryPoolTypes::kMaterialBuffer, MeshInitialCapacity);
 
     size_t totalGpuBufferSize = GpuDataBufferMemoryPoolSize;
     GpuDataBufferIndex = bufferSystem.CreateDynamicBuffer(nullptr, totalGpuBufferSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
@@ -431,10 +401,7 @@ uint32 MemoryPoolSystem::GetNextMemoryPoolId()
 
 void MemoryPoolSystem::RefreshGpuHeaderCounts()
 {
-    GpuDataMemoryPoolHeader.MeshCount             = MemorySubPoolHeader[kMeshBuffer].ActiveCount;
     GpuDataMemoryPoolHeader.MaterialCount         = MemorySubPoolHeader[kMaterialBuffer].ActiveCount;
-    GpuDataMemoryPoolHeader.DirectionalLightCount = MemorySubPoolHeader[kDirectionalLightBuffer].ActiveCount;
-    GpuDataMemoryPoolHeader.PointLightCount       = MemorySubPoolHeader[kPointLightBuffer].ActiveCount;
     GpuDataMemoryPoolHeader.Texture2DCount        = MemorySubPoolHeader[kTexture2DMetadataBuffer].ActiveCount;
     GpuDataMemoryPoolHeader.Texture3DCount        = MemorySubPoolHeader[kTexture3DMetadataBuffer].ActiveCount;
     GpuDataMemoryPoolHeader.TextureCubeMapCount   = MemorySubPoolHeader[kTextureCubeMapMetadataBuffer].ActiveCount;
@@ -470,21 +437,9 @@ void MemoryPoolSystem::UpdateMemoryPoolHeader(MemoryPoolTypes memoryPoolTypeToUp
     GpuDataBufferMemoryPoolSize = lastHeader.Offset + (lastHeader.Size * lastHeader.Capacity);
     GpuDataMemoryPoolHeader = MemoryPoolBufferHeader
     {
-        .MeshOffset = MemorySubPoolHeader[kMeshBuffer].Offset,
-        .MeshCount = MemorySubPoolHeader[kMeshBuffer].ActiveCount,
-        .MeshSize = MemorySubPoolHeader[kMeshBuffer].Size,
-
         .MaterialOffset = MemorySubPoolHeader[kMaterialBuffer].Offset,
         .MaterialCount = MemorySubPoolHeader[kMaterialBuffer].ActiveCount,
         .MaterialSize = MemorySubPoolHeader[kMaterialBuffer].Size,
-
-        .DirectionalLightOffset = MemorySubPoolHeader[kDirectionalLightBuffer].Offset,
-        .DirectionalLightCount = MemorySubPoolHeader[kDirectionalLightBuffer].ActiveCount,
-        .DirectionalLightSize = MemorySubPoolHeader[kDirectionalLightBuffer].Size,
-
-        .PointLightOffset = MemorySubPoolHeader[kPointLightBuffer].Offset,
-        .PointLightCount = MemorySubPoolHeader[kPointLightBuffer].ActiveCount,
-        .PointLightSize = MemorySubPoolHeader[kPointLightBuffer].Size,
 
         .Texture2DOffset = MemorySubPoolHeader[kTexture2DMetadataBuffer].Offset,
         .Texture2DCount = MemorySubPoolHeader[kTexture2DMetadataBuffer].ActiveCount,
@@ -498,18 +453,6 @@ void MemoryPoolSystem::UpdateMemoryPoolHeader(MemoryPoolTypes memoryPoolTypeToUp
         .TextureCubeMapCount = MemorySubPoolHeader[kTextureCubeMapMetadataBuffer].ActiveCount,
         .TextureCubeMapSize = MemorySubPoolHeader[kTextureCubeMapMetadataBuffer].Size
     };
-}
-
-MeshPropertiesStruct& MemoryPoolSystem::UpdateMesh(uint32 index)
-{
-    MemoryPoolSubBufferHeader& meshSubPool = MemorySubPoolHeader[kMeshBuffer];
-    if (index >= meshSubPool.Capacity) throw std::out_of_range("Mesh index out of range: " + std::to_string(index) + " >= " + std::to_string(meshSubPool.Capacity));
-    if (index >= meshSubPool.IsSlotActive.size() || !meshSubPool.IsSlotActive[index]) throw std::runtime_error("Mesh slot inactive at index " + std::to_string(index));
-
-    uint32 offset = meshSubPool.Offset + (index * sizeof(MeshPropertiesStruct));
-    meshSubPool.IsDirty = true;
-    auto a = reinterpret_cast<MeshPropertiesStruct*>(static_cast<byte*>(MappedBufferPtr) + offset);
-    return *reinterpret_cast<MeshPropertiesStruct*>(static_cast<byte*>(MappedBufferPtr) + offset);
 }
 
 GPUMaterial& MemoryPoolSystem::UpdateMaterial(uint32 index)
@@ -557,30 +500,6 @@ SceneDataBuffer& MemoryPoolSystem::UpdateSceneDataBuffer()
 {
     IsSceneBufferDirty = true;
     return *reinterpret_cast<SceneDataBuffer*>(SceneDataPtr);
-}
-
-uint MemoryPoolSystem::FindDirectionalLightIndex(void* ptr)
-{
-    MemoryPoolSubBufferHeader& directionalLightSubPool = MemorySubPoolHeader[kDirectionalLightBuffer];
-    for (int x = 0; x < directionalLightSubPool.ActiveCount; x++)
-    {
-        uint32 offset = directionalLightSubPool.Offset + (x * sizeof(DirectionalLight));
-        void* directionalLightAddress = reinterpret_cast<void*>(static_cast<byte*>(MappedBufferPtr) + offset);
-        if (directionalLightAddress == ptr) return x;
-    }
-    return UINT32_MAX;
-}
-
-uint MemoryPoolSystem::FindPointLightIndex(void* ptr)
-{
-    MemoryPoolSubBufferHeader& pointLightSubPool = MemorySubPoolHeader[kPointLightBuffer];
-    for (int x = 0; x < pointLightSubPool.ActiveCount; x++)
-    {
-        uint32 offset = pointLightSubPool.Offset + (x * sizeof(PointLight));
-        void* pointLightAddress = reinterpret_cast<void*>(static_cast<byte*>(MappedBufferPtr) + offset);
-        if (pointLightAddress == ptr) return x;
-    }
-    return UINT32_MAX;
 }
 
 uint32 MemoryPoolSystem::AddToMemoryPool(VulkanTexture& texture)
@@ -634,19 +553,6 @@ uint32 MemoryPoolSystem::AddToMemoryPool(VulkanTexture& texture)
 //    return pointers;
 //}
 
-Vector<MeshPropertiesStruct> MemoryPoolSystem::MeshBufferList()
-{
-    const auto& sub = MemorySubPoolHeader[kMeshBuffer];
-    if (sub.ActiveCount == 0 || !MappedBufferPtr)
-    {
-        return {};
-    }
-
-    Vector<MeshPropertiesStruct> result(sub.ActiveCount);
-    const byte* src = static_cast<const byte*>(MappedBufferPtr) + sub.Offset;
-    std::memcpy(result.data(), src, sub.ActiveCount * sizeof(MeshPropertiesStruct));
-    return result;
-}
 
 Vector<GPUMaterial> MemoryPoolSystem::MaterialBufferList()
 {

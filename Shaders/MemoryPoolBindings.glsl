@@ -3,18 +3,9 @@
 
 layout(binding = 1) buffer BindlessBuffer
 {
-    uint64_t MeshOffset;
-    uint MeshCount;
-    uint MeshSize;
     uint64_t MaterialOffset;
     uint MaterialCount;
     uint MaterialSize;
-    uint64_t DirectionalLightOffset;
-    uint DirectionalLightCount;
-    uint DirectionalLightSize;
-    uint64_t PointLightOffset;
-    uint PointLightCount;
-    uint PointLightSize;
     uint64_t Texture2DOffset;
     uint Texture2DCount;
     uint Texture2DSize;

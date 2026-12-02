@@ -124,11 +124,10 @@ PointLight& LightSystem::GetPointLight(uint pointLightId)
 
 uint LightSystem::FindDirectionalLightIndex(void* ptr)
 {
-    return memoryPoolSystem.FindDirectionalLightIndex(ptr);
+    return memoryPoolSystem.MemoryPoolMap[DirectionalLightMemoryPoolId].FindMemoryPoolIndexByPtr(ptr);
 }
 
 uint LightSystem::FindPointLightIndex(void* ptr)
 {
-    return memoryPoolSystem.FindPointLightIndex(ptr);
+    return memoryPoolSystem.MemoryPoolMap[PointLightMemoryPoolId].FindMemoryPoolIndexByPtr(ptr);
 }
-

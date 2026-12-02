@@ -51,7 +51,7 @@ vec4 SampleTexture(uint textureIndex, vec2 uv)
 
 void main()
 {
-    MeshProperitiesBuffer mesh = GetMesh(sceneDataPushConstant.MeshBufferIndex);
+    MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);
     PackedMaterial material = GetMaterial(mesh.MaterialIndex);
 
     PS_Position = vec3(mesh.MeshTransform * vec4(VS_Position.xy, 0.0f, 1.0f));

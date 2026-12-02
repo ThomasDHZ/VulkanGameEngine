@@ -7,10 +7,7 @@
 
 enum MemoryPoolTypes
 {
-	kMeshBuffer,
 	kMaterialBuffer,
-	kDirectionalLightBuffer,
-	kPointLightBuffer,
 	kTexture2DMetadataBuffer,
 	kTexture3DMetadataBuffer,
 	kTextureCubeMapMetadataBuffer,
@@ -115,18 +112,9 @@ struct MemoryPoolBufferHeader
 	//CPU side: in bytes
 	//GPU side: by index (bytes/4)
 	//GPU data array: by index (bytes/4)
-	uint64 MeshOffset = UINT64_MAX;
-	uint32 MeshCount = UINT32_MAX;
-	uint32 MeshSize = UINT32_MAX;
 	uint64 MaterialOffset = UINT64_MAX;
 	uint32 MaterialCount = UINT32_MAX;
 	uint32 MaterialSize = UINT32_MAX;
-	uint64 DirectionalLightOffset = UINT64_MAX;
-	uint32 DirectionalLightCount = UINT32_MAX;
-	uint32 DirectionalLightSize = UINT32_MAX;
-	uint64 PointLightOffset = UINT64_MAX;
-	uint32 PointLightCount = UINT32_MAX;
-	uint32 PointLightSize = UINT32_MAX;
 	uint64 Texture2DOffset = UINT64_MAX;
 	uint32 Texture2DCount = UINT32_MAX;
 	uint32 Texture2DSize = UINT32_MAX;
@@ -205,7 +193,6 @@ public:
 	void													 FreeObject(MemoryPoolTypes memoryPoolToUpdate, uint32 index);
 	void													 ResetMemoryPool();
 	
-	MeshPropertiesStruct&									 UpdateMesh(uint32 index);
 	GPUMaterial&											 UpdateMaterial(uint32 index);
 	TextureMetadataHeader&									 UpdateTexture2DMetadataHeader(uint32 index);
 	TextureMetadataHeader&									 UpdateTexture3DMetadataHeader(uint32 index);
@@ -219,7 +206,6 @@ public:
 	uint32													 AddToMemoryPool(VulkanTexture& texture);
 	//Vector<SpriteInstance*>									 GetActiveSpriteInstancePointers();
 
-	Vector<MeshPropertiesStruct>							 MeshBufferList();
 	Vector<GPUMaterial>										 MaterialBufferList();
 	//Vector<SpriteInstance>									 SpriteInstanceBufferList();
 	//uint32													 FindFirstAlphaSpriteIndex();
