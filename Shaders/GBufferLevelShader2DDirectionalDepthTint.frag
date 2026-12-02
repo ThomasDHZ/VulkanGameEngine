@@ -39,7 +39,7 @@ const uint NO_MAP = 0xFFFFFFFFu;
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(directionalLightSceneDataDepthBuffer.MeshPropertiesBufferPtr, directionalLightSceneDataDepthBuffer.MeshBufferIndex);
-    PackedMaterial        packedMaterial = GetMaterial(mesh.MaterialIndex);
+    PackedMaterial        packedMaterial = GetMaterialProperitiesBuffer(directionalLightSceneDataDepthBuffer.MaterialPropertiesBufferPtr, mesh.MaterialIndex);
 
     vec4 albedo = texture(TextureMap[packedMaterial.AlbedoTextureId], TexCoords, -0.5);
     if (albedo.a >= packedMaterial.AlphaCutOff || albedo.a < 0.01) discard;

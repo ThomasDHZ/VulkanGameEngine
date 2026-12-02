@@ -55,7 +55,7 @@ const uint FEAT_ALBEDO_ONLY  = 1u << 8;
 const uint NO_MAP = 0xFFFFFFFFu;
 void main()
 {
-    PackedMaterial packedMaterial = GetMaterial(PS_MaterialId);
+    PackedMaterial packedMaterial = GetMaterialProperitiesBuffer(directionalLightSceneDataDepthBuffer.MaterialPropertiesBufferPtr, PS_MaterialId);
 
     vec2 minUV = PS_UVOffset.xy;
     vec2 maxUV = PS_UVOffset.xy + PS_UVOffset.zw;

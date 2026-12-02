@@ -30,16 +30,6 @@ void MemoryPoolSystem::StartUp()
         MemoryPoolTypes type = (MemoryPoolTypes)x;
         switch (x)
         {
-        case MemoryPoolTypes::kMaterialBuffer:
-            MemorySubPoolHeader[type] = MemoryPoolSubBufferHeader{
-                .ActiveCount = 0,
-                .Capacity = MaterialInitialCapacity,
-                .Size = sizeof(GPUMaterial),
-                .IsSlotActive = Vector<byte>(MaterialInitialCapacity, 0x00),
-                .FreeIndices = Vector<uint32>(),
-                .IsDirty = true
-            };
-            break;
         case MemoryPoolTypes::kTexture2DMetadataBuffer:
             MemorySubPoolHeader[type] = MemoryPoolSubBufferHeader{
                 .ActiveCount = 0,
@@ -73,7 +63,7 @@ void MemoryPoolSystem::StartUp()
         }
     }
 
-    UpdateMemoryPoolHeader(MemoryPoolTypes::kMaterialBuffer, MeshInitialCapacity);
+    UpdateMemoryPoolHeader(MemoryPoolTypes::kTexture2DMetadataBuffer, MeshInitialCapacity);
 
     size_t totalGpuBufferSize = GpuDataBufferMemoryPoolSize;
     GpuDataBufferIndex = bufferSystem.CreateDynamicBuffer(nullptr, totalGpuBufferSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
@@ -194,6 +184,30 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
     descripterPool.UpdateDataBufferDescriptorSet(memoryPoolSystem.GpuDataBufferIndex, BindlessDataDescriptorBinding);
 }
 
+uint32 MemoryPoolSystem::AllocateObject(MemoryPoolTypes memoryPoolToUpdate)
+{
+    MemoryPoolSubBufferHeader& subPoolHeader = MemorySubPoolHeader[memoryPoolToUpdate];
+    if (!subPoolHeader.FreeIndices.empty())
+    {
+        uint32 index = subPoolHeader.FreeIndices.back();
+        subPoolHeader.FreeIndices.pop_back();
+        subPoolHeader.IsSlotActive[index] = 1;
+
+        if (index + 1 > subPoolHeader.ActiveCount) subPoolHeader.ActiveCount = index + 1;
+        subPoolHeader.IsDirty = true;
+        RefreshGpuHeaderCounts();
+        return index;
+    }
+
+    if (subPoolHeader.ActiveCount == subPoolHeader.Capacity)
+        ResizeMemoryPool(memoryPoolToUpdate, subPoolHeader.Capacity * 2);
+
+    uint32 index = subPoolHeader.ActiveCount++;
+    subPoolHeader.IsSlotActive[index] = 0x01;
+    subPoolHeader.IsDirty = true;
+    RefreshGpuHeaderCounts();
+    return index;
+}
 //void MemoryPoolSystem::SwapSpriteInstanceMemoryPoolElement(uint32 oldSlotIndex, uint32 newSlotIndex)
 //{
 //    SwapMemoryPoolElement(MemoryPoolTypes::kSpriteInstanceBuffer, oldSlotIndex, newSlotIndex);
@@ -309,31 +323,6 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
 //    memoryPoolSubPool.IsDirty = true;
 //}
 
-uint32 MemoryPoolSystem::AllocateObject(MemoryPoolTypes memoryPoolToUpdate)
-{
-    MemoryPoolSubBufferHeader& subPoolHeader = MemorySubPoolHeader[memoryPoolToUpdate];
-    if (!subPoolHeader.FreeIndices.empty())
-    {
-        uint32 index = subPoolHeader.FreeIndices.back();
-        subPoolHeader.FreeIndices.pop_back();
-        subPoolHeader.IsSlotActive[index] = 1;
-
-        if (index + 1 > subPoolHeader.ActiveCount) subPoolHeader.ActiveCount = index + 1;
-        subPoolHeader.IsDirty = true;
-        RefreshGpuHeaderCounts();
-        return index;
-    }
-
-    if (subPoolHeader.ActiveCount == subPoolHeader.Capacity)
-        ResizeMemoryPool(memoryPoolToUpdate, subPoolHeader.Capacity * 2);
-
-    uint32 index = subPoolHeader.ActiveCount++;
-    subPoolHeader.IsSlotActive[index] = 0x01;
-    subPoolHeader.IsDirty = true;
-    RefreshGpuHeaderCounts();
-    return index;
-}
-
 void MemoryPoolSystem::UpdateMemoryPool()
 {
     for (auto& memoryPool : MemoryPoolMap)
@@ -401,7 +390,6 @@ uint32 MemoryPoolSystem::GetNextMemoryPoolId()
 
 void MemoryPoolSystem::RefreshGpuHeaderCounts()
 {
-    GpuDataMemoryPoolHeader.MaterialCount         = MemorySubPoolHeader[kMaterialBuffer].ActiveCount;
     GpuDataMemoryPoolHeader.Texture2DCount        = MemorySubPoolHeader[kTexture2DMetadataBuffer].ActiveCount;
     GpuDataMemoryPoolHeader.Texture3DCount        = MemorySubPoolHeader[kTexture3DMetadataBuffer].ActiveCount;
     GpuDataMemoryPoolHeader.TextureCubeMapCount   = MemorySubPoolHeader[kTextureCubeMapMetadataBuffer].ActiveCount;
@@ -437,10 +425,6 @@ void MemoryPoolSystem::UpdateMemoryPoolHeader(MemoryPoolTypes memoryPoolTypeToUp
     GpuDataBufferMemoryPoolSize = lastHeader.Offset + (lastHeader.Size * lastHeader.Capacity);
     GpuDataMemoryPoolHeader = MemoryPoolBufferHeader
     {
-        .MaterialOffset = MemorySubPoolHeader[kMaterialBuffer].Offset,
-        .MaterialCount = MemorySubPoolHeader[kMaterialBuffer].ActiveCount,
-        .MaterialSize = MemorySubPoolHeader[kMaterialBuffer].Size,
-
         .Texture2DOffset = MemorySubPoolHeader[kTexture2DMetadataBuffer].Offset,
         .Texture2DCount = MemorySubPoolHeader[kTexture2DMetadataBuffer].ActiveCount,
         .Texture2DSize = MemorySubPoolHeader[kTexture2DMetadataBuffer].Size,
@@ -453,17 +437,6 @@ void MemoryPoolSystem::UpdateMemoryPoolHeader(MemoryPoolTypes memoryPoolTypeToUp
         .TextureCubeMapCount = MemorySubPoolHeader[kTextureCubeMapMetadataBuffer].ActiveCount,
         .TextureCubeMapSize = MemorySubPoolHeader[kTextureCubeMapMetadataBuffer].Size
     };
-}
-
-GPUMaterial& MemoryPoolSystem::UpdateMaterial(uint32 index)
-{
-    MemoryPoolSubBufferHeader& materialSubPool = MemorySubPoolHeader[kMaterialBuffer];
-    if (index >= materialSubPool.Capacity) throw std::out_of_range("Material index out of range: " + std::to_string(index) + " >= " + std::to_string(materialSubPool.Capacity));
-    if (index >= materialSubPool.IsSlotActive.size() || !materialSubPool.IsSlotActive[index]) throw std::runtime_error("Material slot inactive at index " + std::to_string(index));
-
-    uint32 offset = materialSubPool.Offset + (index * sizeof(GPUMaterial));
-    materialSubPool.IsDirty = true;
-    return *reinterpret_cast<GPUMaterial*>(static_cast<byte*>(MappedBufferPtr) + offset);
 }
 
 TextureMetadataHeader& MemoryPoolSystem::UpdateTexture2DMetadataHeader(uint32 index)
@@ -552,21 +525,6 @@ uint32 MemoryPoolSystem::AddToMemoryPool(VulkanTexture& texture)
 //    sub.IsDirty = true;
 //    return pointers;
 //}
-
-
-Vector<GPUMaterial> MemoryPoolSystem::MaterialBufferList()
-{
-    const auto& sub = MemorySubPoolHeader[kMaterialBuffer];
-    if (sub.ActiveCount == 0 || !MappedBufferPtr)
-    {
-        return {};
-    }
-
-    Vector<GPUMaterial> result(sub.ActiveCount);
-    const byte* src = static_cast<const byte*>(MappedBufferPtr) + sub.Offset;
-    std::memcpy(result.data(), src, sub.ActiveCount * sizeof(GPUMaterial));
-    return result;
-}
 
 void MemoryPoolSystem::ResetMemoryPool()
 {

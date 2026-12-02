@@ -7,7 +7,6 @@
 
 enum MemoryPoolTypes
 {
-	kMaterialBuffer,
 	kTexture2DMetadataBuffer,
 	kTexture3DMetadataBuffer,
 	kTextureCubeMapMetadataBuffer,
@@ -112,9 +111,6 @@ struct MemoryPoolBufferHeader
 	//CPU side: in bytes
 	//GPU side: by index (bytes/4)
 	//GPU data array: by index (bytes/4)
-	uint64 MaterialOffset = UINT64_MAX;
-	uint32 MaterialCount = UINT32_MAX;
-	uint32 MaterialSize = UINT32_MAX;
 	uint64 Texture2DOffset = UINT64_MAX;
 	uint32 Texture2DCount = UINT32_MAX;
 	uint32 Texture2DSize = UINT32_MAX;
@@ -200,13 +196,9 @@ public:
 	//SpriteInstance&											 UpdateSpriteInstance(uint32 index);
 	SceneDataBuffer&										 UpdateSceneDataBuffer();
 
-	uint													 FindDirectionalLightIndex(void* ptr);
-	uint													 FindPointLightIndex(void* ptr);
-
 	uint32													 AddToMemoryPool(VulkanTexture& texture);
 	//Vector<SpriteInstance*>									 GetActiveSpriteInstancePointers();
 
-	Vector<GPUMaterial>										 MaterialBufferList();
 	//Vector<SpriteInstance>									 SpriteInstanceBufferList();
 	//uint32													 FindFirstAlphaSpriteIndex();
 

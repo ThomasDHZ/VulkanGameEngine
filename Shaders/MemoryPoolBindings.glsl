@@ -3,9 +3,6 @@
 
 layout(binding = 1) buffer BindlessBuffer
 {
-    uint64_t MaterialOffset;
-    uint MaterialCount;
-    uint MaterialSize;
     uint64_t Texture2DOffset;
     uint Texture2DCount;
     uint Texture2DSize;

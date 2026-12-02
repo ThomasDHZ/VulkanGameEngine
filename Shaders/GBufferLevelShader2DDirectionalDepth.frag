@@ -38,7 +38,7 @@ layout(location = 1) in vec2 TexCoords;
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(directionalLightSceneDataDepthBuffer.MeshPropertiesBufferPtr, directionalLightSceneDataDepthBuffer.MeshBufferIndex);
-    PackedMaterial        packedMaterial = GetMaterial(mesh.MaterialIndex);
+    PackedMaterial        packedMaterial = GetMaterialProperitiesBuffer(directionalLightSceneDataDepthBuffer.MaterialPropertiesBufferPtr, mesh.MaterialIndex);
 
     vec4 albedoTexture = texture(TextureMap[packedMaterial.AlbedoTextureId], TexCoords, -0.5);
     if (albedoTexture.a < packedMaterial.AlphaCutOff) discard;

@@ -45,7 +45,7 @@ struct Material
     Material& operator=(const Material&) = default;
 };
 
-struct GPUMaterial
+struct alignas(16) GPUMaterial
 {
     uint AlbedoTextureId = UINT32_MAX;
     uint NormalTextureId = UINT32_MAX;
@@ -60,11 +60,16 @@ struct GPUMaterial
     uint TranslucentPropertiesTextureId = UINT32_MAX;
     uint ShadingModel = 0;
     MaterialPropertiesEnum FeatureMask = kMaterialFeature_None;
+    uint _pad0 = 0;
+    uint _pad1 = 0;
+    uint _pad2 = 0;
     vec3 ClearcoatTint = vec3(1.0f);
     float IOR = 1.45f;
     float AlphaCutOff = 0.1f;
+    float _pad3 = 0.0f;   // optional, keeps the whole struct 16-byte aligned
 };
-static_assert(sizeof(GPUMaterial) == 18 * 4);
+static_assert(sizeof(GPUMaterial) % 16 == 0);
+static_assert(offsetof(GPUMaterial, ClearcoatTint) % 16 == 0);
 
 class ENGINE_DLL_EXPORT MaterialSystem
 {

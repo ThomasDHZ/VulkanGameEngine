@@ -48,7 +48,7 @@ layout(location = 10) in vec3       PS_N;
 
 void main()
 {
-    PackedMaterial packedMaterial = GetMaterial(PS_MaterialId);
+    PackedMaterial packedMaterial = GetMaterialProperitiesBuffer(pointLightSceneDataDepthBuffer.MaterialPropertiesBufferPtr, PS_MaterialId);
 
     vec2 minUV = PS_UVOffset.xy;
     vec2 maxUV = PS_UVOffset.xy + PS_UVOffset.zw;

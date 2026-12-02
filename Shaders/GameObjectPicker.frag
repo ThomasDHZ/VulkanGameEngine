@@ -42,7 +42,7 @@ layout(location = 0) out uint outGameObjectId;
 #define UINT_MAX 4294967295u
 void main() 
 {
-    PackedMaterial material = GetMaterial(PS_MaterialId);
+    PackedMaterial material = GetMaterialProperitiesBuffer(sceneDataPushConstant.MaterialPropertiesBufferPtr, PS_MaterialId);
 
    vec2 UV = PS_UV;
    if (PS_FlipSprite.x == 1) UV.x = PS_UVOffset.x + PS_UVOffset.z - (UV.x - PS_UVOffset.x);

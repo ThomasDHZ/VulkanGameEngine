@@ -9,7 +9,6 @@
 #include "Lights.glsl"
 #include "Constants.glsl"
 #include "MeshPropertiesBuffer.glsl"
-#include "MaterialPropertiesBuffer.glsl"
 #include "SceneDataBuffer.glsl"
 #include "MemoryPoolBindings.glsl"
 
@@ -39,6 +38,7 @@ layout(location = 0) out vec4 outAlphaColor;
 layout(location = 1) out vec4 outAlphaBloom;
 
 #include "BindlessHelpers.glsl"
+#include "MaterialPropertiesBuffer.glsl"
 
 const float IBL_EXPOSURE = 2.5;
 const float kFeatureEps  = 1e-3;
@@ -111,14 +111,12 @@ float HeightSelfShadowTiled(vec2 uv, vec3 Lts, uint heightIdx, float startH)
     return 1.0;
 }
 
-
-BakedMaps UnpackBakedMaterial(PackedMaterial p, vec2 uv);
 Material UnpackMaterial(BakedMaps m);
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material);
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);
-    PackedMaterial        packedMaterial = GetMaterial(mesh.MaterialIndex);
+    PackedMaterial        packedMaterial = GetMaterialProperitiesBuffer(sceneDataPushConstant.MaterialPropertiesBufferPtr, mesh.MaterialIndex);
 
     mat3 TBN = mat3(normalize(PS_T), normalize(PS_B), normalize(PS_N));
 
@@ -175,52 +173,6 @@ void main()
 }
 
 const uint NO_MAP = 0xFFFFFFFFu;
-
-BakedMaps UnpackBakedMaterial(PackedMaterial p, vec2 uv)
-{
-    vec4 albedo = texture(TextureMap[p.AlbedoTextureId], uv, -0.5);
-    vec4 nrm    = textureLod(TextureMap[p.NormalTextureId], uv, 0.0);
-    vec4 mro    = textureLod(TextureMap[p.MroTextureId], uv, 0.0);
-    vec4 coat   = textureLod(TextureMap[p.ClearCoatOrTranslucentTextureId], uv, 0.0);
-    vec4 sssCol = textureLod(TextureMap[p.SubSurfaceScatteringOrTranslucentPropertiesTextureId], uv, 0.0);
-    vec4 sssPr  = textureLod(TextureMap[p.SubSurfaceScatteringPropertiesTextureId], uv, 0.0);
-    vec4 sheen  = textureLod(TextureMap[p.SheenTextureId], uv, 0.0);
-    vec4 aniso  = textureLod(TextureMap[p.AnisotropyTextureId], uv, 0.0);
-    vec4 emis   = textureLod(TextureMap[p.EmissionTextureId], uv, 0.0);
-    vec4 atten = (p.TranslucentTextureId != NO_MAP) ? textureLod(TextureMap[p.TranslucentTextureId], uv, 0.0) : vec4(0.0);
-    vec4 trans = (p.TranslucentPropertiesTextureId != NO_MAP) ? textureLod(TextureMap[p.TranslucentPropertiesTextureId], uv, 0.0) : vec4(0.0);
-
-    BakedMaps m;
-    m.Albedo             = albedo.rgb;
-    m.Alpha              = albedo.a;
-    m.Emission           = emis.rgb * emis.a;
-    m.TangentNormal      = OctahedronDecode(nrm.xy * 2.0 - 1.0);
-    m.NormalStrength     = nrm.b;
-    m.Height             = nrm.a;
-    m.Metallic           = mro.r;
-    m.Roughness          = mro.g;
-    m.AO                 = mro.b;
-    m.IORNorm            = mro.a;
-    m.SheenColor         = sheen.rgb;
-    m.SheenWeight        = sheen.a;
-    m.SSSColor           = sssCol.rgb;
-    m.SSSWeight          = sssPr.r;
-    m.SSSProfile         = sssPr.g;
-    m.Thickness          = (p.TranslucentPropertiesTextureId != NO_MAP) ? trans.g : sssPr.b;
-    m.SheenRoughness     = sssPr.a;
-    m.CoatWeight         = coat.r;
-    m.CoatRoughness      = coat.g;
-    m.CoatDarkening      = coat.b;
-    m.Anisotropy         = aniso.r;
-    m.AnisotropyRotation = aniso.g;
-    m.ThinFilmWeight     = aniso.b;
-    m.ThinFilmThickness  = aniso.a;
-    m.AttenuationColor   = atten.rgb;
-    m.TransmissionWeight = trans.r;
-    m.AttenuationDistance = trans.b;
-    m.FeatureMask        = p.FeatureMask;
-    return m;
-}
 
 Material UnpackMaterial(BakedMaps m)
 {

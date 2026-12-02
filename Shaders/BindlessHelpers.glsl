@@ -1,42 +1,6 @@
-
-PackedMaterial GetMaterial(uint index)
-{
-    PackedMaterial mat;
-    mat.AlbedoTextureId                                      = ~0u;
-    mat.NormalTextureId                                      = ~0u;
-    mat.MroTextureId                                         = ~0u;
-    mat.ClearCoatOrTranslucentTextureId                      = ~0u;
-    mat.SubSurfaceScatteringOrTranslucentPropertiesTextureId = ~0u;
-    mat.SubSurfaceScatteringPropertiesTextureId              = ~0u;
-    mat.SheenTextureId                                       = ~0u;
-    mat.AnisotropyTextureId                                  = ~0u;
-    mat.EmissionTextureId                                    = ~0u;
-    mat.ShadingModel                                         = ~0u;
-    mat.FeatureMask                                          = ~0u;
-    mat.ClearcoatTint                                        = vec3(0.0f);
-    mat.IOR                                                  = 0.0f;
-    mat.AlphaCutOff                                          = 0.0f;
-    if (index >= bindlessBuffer.MaterialCount) return mat;
-
-    uint offset                                              = (uint(bindlessBuffer.MaterialOffset - bindlessBuffer.MaterialOffset) / 4u) + index * (bindlessBuffer.MaterialSize / 4u);
-    mat.AlbedoTextureId                                      = bindlessBuffer.Data[offset++];
-    mat.NormalTextureId                                      = bindlessBuffer.Data[offset++];
-    mat.MroTextureId                                         = bindlessBuffer.Data[offset++];
-    mat.ClearCoatOrTranslucentTextureId                      = bindlessBuffer.Data[offset++];
-    mat.SubSurfaceScatteringOrTranslucentPropertiesTextureId = bindlessBuffer.Data[offset++];
-    mat.SubSurfaceScatteringPropertiesTextureId              = bindlessBuffer.Data[offset++];
-    mat.SheenTextureId                                       = bindlessBuffer.Data[offset++];
-    mat.AnisotropyTextureId                                  = bindlessBuffer.Data[offset++];
-    mat.EmissionTextureId                                    = bindlessBuffer.Data[offset++];
-    mat.TranslucentTextureId                                 = bindlessBuffer.Data[offset++];
-    mat.TranslucentPropertiesTextureId                       = bindlessBuffer.Data[offset++];
-    mat.ShadingModel                                         = bindlessBuffer.Data[offset++];
-    mat.FeatureMask                                          = bindlessBuffer.Data[offset++];
-    mat.ClearcoatTint                                        = vec3(uintBitsToFloat(bindlessBuffer.Data[offset++]), uintBitsToFloat(bindlessBuffer.Data[offset++]), uintBitsToFloat(bindlessBuffer.Data[offset++]));
-    mat.IOR                                                  = uintBitsToFloat(bindlessBuffer.Data[offset++]);
-    mat.AlphaCutOff                                          = uintBitsToFloat(bindlessBuffer.Data[offset++]);
-    return mat;
-}
+#ifndef BindlessHelpersInclude
+#define BindlessHelpersInclude
+#include "MemoryPoolBindings.glsl"
 
 TextureMetadata Get2DTextureMetadata(uint index)
 {
@@ -121,34 +85,4 @@ TextureMetadata GetCubeMapTextureMetadata(uint index)
     textureMetaData.ArrayIndex  = bindlessBuffer.Data[baseByteLocation++];
     return textureMetaData;
 }
-
-vec2 OctahedronEncode(vec3 normal)
-{
-    vec2 f = normal.xy / (abs(normal.x) + abs(normal.y) + abs(normal.z));
-    return (normal.z < 0.0) ? (1.0 - abs(f.yx)) * sign(f) : f;
-}
-
-vec3 OctahedronDecode(vec2 f)
-{
-    vec3 n;
-    n.xy = f.xy;
-    n.z  = 1.0 - abs(f.x) - abs(f.y);
-    n.xy = (n.z < 0.0) ? (1.0 - abs(n.yx)) * sign(n.xy) : n.xy;
-    return normalize(n);
-}
-
-vec2 Unpack8bitPair(float packed)
-{
-    uint combined = uint(packed * 65535.0 + 0.5);
-    float high = float((combined >> 8) & 0xFFu) / 255.0;
-    float low  = float(combined & 0xFFu) / 255.0;
-    return vec2(high, low);
-}
-
-float Pack8bitPair(float high, float low)
-{
-    uint u_high = uint(high * 255.0 + 0.5) & 0xFFu;
-    uint u_low  = uint(low  * 255.0 + 0.5) & 0xFFu;
-    return float((u_high << 8) | u_low) / 65535.0;
-}
-
+#endif
