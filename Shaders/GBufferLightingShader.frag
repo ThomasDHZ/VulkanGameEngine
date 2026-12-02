@@ -149,7 +149,6 @@ Material UnpackMaterial()
     return m;
 }
 
-
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material)
 {
     vec3 F  = fresnelSchlickRoughness(max(dot(N_ibl, V), 0.0), F0, material.Roughness);

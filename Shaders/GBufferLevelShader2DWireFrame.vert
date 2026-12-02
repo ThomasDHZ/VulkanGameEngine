@@ -38,17 +38,6 @@ layout (location = 1) out vec2  PS_UV;
 
 #include "BindlessHelpers.glsl"
 
-vec4 SampleTexture(uint textureIndex, vec2 uv)
-{
-    TextureMetadata meta = Get2DTextureMetadata(textureIndex);
-
-    if (meta.TextureType == 0) // 2D
-    {
-        return texture(TextureMap[meta.ArrayIndex], uv);
-    }
-    return vec4(1.0, 0.0, 1.0, 1.0); // error pink
-}
-
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(sceneDataPushConstant.MeshPropertiesBufferPtr, sceneDataPushConstant.MeshBufferIndex);
