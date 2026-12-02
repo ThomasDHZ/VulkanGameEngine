@@ -91,7 +91,7 @@ void main()
 	PS_MaterialId = VS_MaterialId;
 	PS_UVOffset = VS_UVOffset;
 
-    const DirectionalLightBuffer light = GetDirectionalLight(0);
+    const DirectionalLightBuffer light = GetDirectionalLightProperitiesBuffer(directionalLightSceneDataDepthBuffer.DirectionalLightPropertiesBufferPtr, 0);
     vec4 world = VS_InstanceTransform * vec4(vertex.Position.xy, float(VS_SpriteLayer) * SpriteLayerSpacing, 1.0);
     gl_Position = light.LightSpaceMatrix * world;
 }

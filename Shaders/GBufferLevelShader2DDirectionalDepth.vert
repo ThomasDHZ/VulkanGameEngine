@@ -41,7 +41,7 @@ layout (location = 1) out vec2  PS_UV;
 void main()
 {
     MeshProperitiesBuffer mesh = GetMeshProperitiesBuffer(directionalLightSceneDataDepthBuffer.MeshPropertiesBufferPtr, directionalLightSceneDataDepthBuffer.MeshBufferIndex);
-    const DirectionalLightBuffer light = GetDirectionalLight(0);
+    const DirectionalLightBuffer light = GetDirectionalLightProperitiesBuffer(directionalLightSceneDataDepthBuffer.DirectionalLightPropertiesBufferPtr, 0);
 
     vec4 world = mesh.MeshTransform * vec4(VS_Position.xy, float(mesh.MeshLayerIndex) * SpriteLayerSpacing, 1.0);
 

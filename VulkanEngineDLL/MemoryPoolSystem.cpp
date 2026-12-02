@@ -523,28 +523,6 @@ GPUMaterial& MemoryPoolSystem::UpdateMaterial(uint32 index)
     return *reinterpret_cast<GPUMaterial*>(static_cast<byte*>(MappedBufferPtr) + offset);
 }
 
-DirectionalLight& MemoryPoolSystem::UpdateDirectionalLight(uint32 index)
-{
-    MemoryPoolSubBufferHeader& directionalLightSubPool = MemorySubPoolHeader[kDirectionalLightBuffer];
-    if (index >= directionalLightSubPool.Capacity) throw std::out_of_range("Directional Light index out of range: " + std::to_string(index) + " >= " + std::to_string(directionalLightSubPool.Capacity));
-    if (index >= directionalLightSubPool.IsSlotActive.size() || !directionalLightSubPool.IsSlotActive[index]) throw std::runtime_error("Directional Light slot inactive at index " + std::to_string(index));
-
-    uint32 offset = directionalLightSubPool.Offset + (index * sizeof(DirectionalLight));
-    directionalLightSubPool.IsDirty = true;
-    return *reinterpret_cast<DirectionalLight*>(static_cast<byte*>(MappedBufferPtr) + offset);
-}
-
-PointLight& MemoryPoolSystem::UpdatePointLight(uint32 index)
-{
-    MemoryPoolSubBufferHeader& pointLightSubPool = MemorySubPoolHeader[kPointLightBuffer];
-    if (index >= pointLightSubPool.Capacity) throw std::out_of_range("Point Light index out of range: " + std::to_string(index) + " >= " + std::to_string(pointLightSubPool.Capacity));
-    if (index >= pointLightSubPool.IsSlotActive.size() || !pointLightSubPool.IsSlotActive[index]) throw std::runtime_error("Point Light slot inactive at index " + std::to_string(index));
-
-    uint32 offset = pointLightSubPool.Offset + (index * sizeof(PointLight));
-    pointLightSubPool.IsDirty = true;
-    return *reinterpret_cast<PointLight*>(static_cast<byte*>(MappedBufferPtr) + offset);
-}
-
 TextureMetadataHeader& MemoryPoolSystem::UpdateTexture2DMetadataHeader(uint32 index)
 {
     MemoryPoolSubBufferHeader& sub = MemorySubPoolHeader[kTexture2DMetadataBuffer];
@@ -681,34 +659,6 @@ Vector<GPUMaterial> MemoryPoolSystem::MaterialBufferList()
     Vector<GPUMaterial> result(sub.ActiveCount);
     const byte* src = static_cast<const byte*>(MappedBufferPtr) + sub.Offset;
     std::memcpy(result.data(), src, sub.ActiveCount * sizeof(GPUMaterial));
-    return result;
-}
-
-Vector<DirectionalLight> MemoryPoolSystem::DirectionalLightBufferList()
-{
-    const auto& sub = MemorySubPoolHeader[kDirectionalLightBuffer];
-    if (sub.ActiveCount == 0 || !MappedBufferPtr)
-    {
-        return {};
-    }
-
-    Vector<DirectionalLight> result(sub.ActiveCount);
-    const byte* src = static_cast<const byte*>(MappedBufferPtr) + sub.Offset;
-    std::memcpy(result.data(), src, sub.ActiveCount * sizeof(DirectionalLight));
-    return result;
-}
-
-Vector<PointLight> MemoryPoolSystem::PointLightBufferList()
-{
-    const auto& sub = MemorySubPoolHeader[kPointLightBuffer];
-    if (sub.ActiveCount == 0 || !MappedBufferPtr)
-    {
-        return {};
-    }
-
-    Vector<PointLight> result(sub.ActiveCount);
-    const byte* src = static_cast<const byte*>(MappedBufferPtr) + sub.Offset;
-    std::memcpy(result.data(), src, sub.ActiveCount * sizeof(PointLight));
     return result;
 }
 

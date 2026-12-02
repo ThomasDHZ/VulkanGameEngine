@@ -15,8 +15,6 @@
 
 layout(push_constant) uniform LightingPushConstants
 {
-    float    PointLightShadowMapCellSize;
-    int      PointLightViewIndex;
     uint64_t SceneDataBufferPtr; 
     uint64_t MeshPropertiesBufferPtr; 
     uint64_t MaterialPropertiesBufferPtr; 
@@ -91,8 +89,8 @@ void main()
     float F0d       = pow((material.IOR - 1.0) / (material.IOR + 1.0), 2.0);
     vec3  F0        = mix(vec3(F0d), material.Albedo, material.Metallic);
 
-    vec3 Lo         = DirectionalLightFunc(sceneData, F0, V, material);
-         Lo        += PointLightFunc(sceneData, F0, V, material, sceneData.PointLightViewIndex);
+    vec3 Lo         = DirectionalLightFunc(lightingPushConstant.DirectionalLightPropertiesBufferPtr, sceneData, F0, V, material);
+         Lo        += PointLightFunc(lightingPushConstant.PointLightPropertiesBufferPtr,sceneData, F0, V, material, sceneData.PointLightViewIndex);
     vec3 ambient    = ImageBasedLighting(F0, V, N, R, material);
     vec3 color      = ambient + Lo;
 

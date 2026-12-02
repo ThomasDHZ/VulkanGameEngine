@@ -124,6 +124,64 @@ BakedMaps UnpackBakedMaterial(PackedMaterial p, vec2 uv);
 Material UnpackMaterial(BakedMaps m);
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material);
 
+vec3 DirectionalLightFunc(SceneDataBuffer sceneData, vec3 F0, vec3 V, Material material)
+{
+    vec3 Lo = vec3(0.0);
+    for (uint x = 0; x < 1; ++x)
+    {
+        const DirectionalLightBuffer light = GetDirectionalLightProperitiesBuffer(sceneDataPushConstant.DirectionalLightPropertiesBufferPtr, x);
+        if (light.LightActive != 1u) continue;
+
+        vec3 L = normalize(-light.LightDirection);
+        vec3 N = material.Normal;
+        vec3 H = normalize(V + L);
+
+        float NdotL = dot(N, L);
+
+        float NdotV = max(dot(N, V), 0.0);
+        float sss = clamp(material.SSSWeight, 0.0, 1.0);
+
+        vec3 tint;
+        float shadow = DirectionalShadow(sceneData, light, material.Position, tint);
+        tint = mix(vec3(1.0), pow(max(tint, vec3(1e-4)), vec3(1.6)), 1.0 - step(0.98, dot(tint, vec3(0.333))));
+        vec3 transmittance = (tint * 2.0f) * shadow;
+        vec3 radiance = light.LightColor * light.LightIntensity * transmittance;
+        if (NdotL <= 0.0)
+        {
+            float viewRim = pow(clamp(1.0 - NdotV, 0.0, 1.0), 5.0);
+            float facing = smoothstep(0.2, 0.6, dot(normalize(N.xy), normalize(L.xy)));
+            float rim = viewRim * facing;
+            Lo += material.Albedo * rim * radiance * 0.25;
+            Lo += material.SSSColor * rim * sss * radiance * 0.5;
+            continue;
+        }
+
+        radiance *= material.SelfShadow;
+        Lo += SubSurfaceScatteringData(material, N, L) * radiance;
+
+        vec3 T, B;
+        AnisoFrame(N, material.AnisotropyRotation, T, B);
+        float NDF = DistributionGGX_Aniso(N, T, B, H, material.Roughness, material.Anisotropy);
+        float G = GeometrySmith(N, V, L, material.Roughness);
+        vec3  F = fresnelSchlickRoughness(max(dot(H, V), 0.0), F0, material.Roughness);
+        vec3  kD = (vec3(1.0) - F) * (1.0 - material.Metallic);
+        vec3  spec = (NDF * G * F) / max(4.0 * NdotV * NdotL, 1e-4);
+        spec = ThinFilm(spec, material, max(dot(H, V), 0.0));
+
+        vec3 base = (kD * material.Albedo / PI + spec) * radiance * NdotL;
+        if (material.CoatWeight > 0.0)
+        {
+            float coatF = CoatFresnel(N, V, material.CoatWeight);
+            base *= mix(1.0, material.CoatDarkening, material.CoatWeight);
+            base *= (1.0 - coatF);
+        }
+        base += SheenData(material, N, V) * radiance * NdotL;
+        Lo += base;
+        Lo += ClearCoat(material, N, V, L, H, radiance, NdotL);
+    }
+    return Lo;
+}
+
 void main()
 {
     PackedMaterial packed = GetMaterial(PS_MaterialId);
@@ -154,7 +212,7 @@ void main()
     vec2 uvSpan = max(maxUV - minUV, vec2(1e-5));
     float worldPerUV = length(PS_SpriteSize / uvSpan);
     float height = m.Height * sceneDataPushConstant.LevelHeightScale * worldPerUV;
-    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLight(0).LightDirection));
+    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLightProperitiesBuffer(sceneDataPushConstant.DirectionalLightPropertiesBufferPtr, 0).LightDirection));
     material.SelfShadow = HeightSelfShadow(finalUV, Lts, packed.NormalTextureId, m.Height, minUV, maxUV);
     material.Position = WorldPos - normalize(PS_N) * height;
 
@@ -167,8 +225,8 @@ void main()
     vec3  F0        = mix(vec3(F0d), material.Albedo, material.Metallic);
 
     vec3 reflected  = ImageBasedLighting(F0, V, N, R, material)
-                    + DirectionalLightFunc(sceneData, F0, V, material);
-                    + PointLightFunc(sceneData, F0, V, material, sceneData.PointLightViewIndex);
+                    + DirectionalLightFunc(sceneDataPushConstant.DirectionalLightPropertiesBufferPtr, sceneData, F0, V, material);
+                    + PointLightFunc(sceneDataPushConstant.PointLightPropertiesBufferPtr, sceneData, F0, V, material, sceneData.PointLightViewIndex);
                     + material.Emission;
 
     float NdotV = max(dot(N, V), 0.0);

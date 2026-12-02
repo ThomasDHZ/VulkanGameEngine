@@ -70,11 +70,11 @@ void GameObjectComponentRegistry::RegisterDefaultGameObjectComponents()
         {
             DirectionalLightComponent directionalLightComponent = DirectionalLightComponent
             {
-                .DirectionalLightMemoryPoolIndex = memoryPoolSystem.AllocateObject(kDirectionalLightBuffer)
+                .DirectionalLightMemoryPoolIndex = memoryPoolSystem.MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId].AllocateObject()
             };
             ctx.Registry.emplace<DirectionalLightComponent>(ctx.Entity, directionalLightComponent);
 
-            DirectionalLight& directionalLight = memoryPoolSystem.UpdateDirectionalLight(directionalLightComponent.DirectionalLightMemoryPoolIndex);
+            DirectionalLight& directionalLight = memoryPoolSystem.MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId].UpdateMemoryPoolObject<DirectionalLight>(directionalLightComponent.DirectionalLightMemoryPoolIndex);
             directionalLight = DirectionalLight
             {
                 .LightColor = vec3(ctx.Json["LightColor"][0], ctx.Json["LightColor"][1], ctx.Json["LightColor"][2]),
@@ -91,11 +91,11 @@ void GameObjectComponentRegistry::RegisterDefaultGameObjectComponents()
         {
             PointLightComponent pointLightComponent = PointLightComponent
             {
-                .PointLightMemoryPoolIndex = memoryPoolSystem.AllocateObject(kPointLightBuffer)
+                .PointLightMemoryPoolIndex = memoryPoolSystem.MemoryPoolMap[lightSystem.PointLightMemoryPoolId].AllocateObject()
             };
             ctx.Registry.emplace<PointLightComponent>(ctx.Entity, pointLightComponent);
 
-            PointLight& pointLight = memoryPoolSystem.UpdatePointLight(pointLightComponent.PointLightMemoryPoolIndex);
+            PointLight& pointLight = memoryPoolSystem.MemoryPoolMap[lightSystem.PointLightMemoryPoolId].UpdateMemoryPoolObject<PointLight>(pointLightComponent.PointLightMemoryPoolIndex);
             pointLight = PointLight
             {
                 .LightPosition = vec3(ctx.Json["LightPosition"][0], ctx.Json["LightPosition"][1], ctx.Json["LightPosition"][2]),

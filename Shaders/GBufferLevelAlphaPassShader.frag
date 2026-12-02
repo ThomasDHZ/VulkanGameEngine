@@ -111,6 +111,7 @@ float HeightSelfShadowTiled(vec2 uv, vec3 Lts, uint heightIdx, float startH)
     return 1.0;
 }
 
+
 BakedMaps UnpackBakedMaterial(PackedMaterial p, vec2 uv);
 Material UnpackMaterial(BakedMaps m);
 vec3 ImageBasedLighting(vec3 F0, vec3 V, vec3 N_ibl, vec3 R, Material material);
@@ -140,7 +141,7 @@ void main()
     float uvSpan = max(0.5 * (length(uvDx) + length(uvDy)), 1e-5);
     float worldSpan = 0.5 * (length(dFdx(WorldPos)) + length(dFdy(WorldPos)));
     float height = m.Height * sceneDataPushConstant.LevelHeightScale * worldSpan;
-    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLight(0).LightDirection));
+    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLightProperitiesBuffer(sceneDataPushConstant.DirectionalLightPropertiesBufferPtr, 0).LightDirection));
 
     material.SelfShadow = HeightSelfShadowTiled(finalUV, Lts, packedMaterial.NormalTextureId, m.Height);
     material.Position = WorldPos - normalize(PS_N) * height;
@@ -154,8 +155,8 @@ void main()
     vec3  F0        = mix(vec3(F0d), material.Albedo, material.Metallic);
 
     vec3 reflected  = ImageBasedLighting(F0, V, N, R, material)
-                    + DirectionalLightFunc(sceneData, F0, V, material);
-                    + PointLightFunc(sceneData, F0, V, material, sceneData.PointLightViewIndex);
+                    + DirectionalLightFunc(sceneDataPushConstant.DirectionalLightPropertiesBufferPtr, sceneData, F0, V, material);
+                    + PointLightFunc(sceneDataPushConstant.PointLightPropertiesBufferPtr, sceneData, F0, V, material, sceneData.PointLightViewIndex);
                     + material.Emission;
 
     float NdotV = max(dot(N, V), 0.0);

@@ -180,7 +180,7 @@ void main()
     tN = normalize(tN);
     vec3 normalWS = normalize(TBN * tN);
 
-    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLight(0).LightDirection));
+    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLightProperitiesBuffer(sceneDataPushConstant.DirectionalLightPropertiesBufferPtr, 0).LightDirection));
     float selfShadow = HeightSelfShadow(finalUV, Lts, packedMaterial.NormalTextureId, m.Height, minUV, maxUV);
 
     vec2 uvSpan = max(maxUV - minUV, vec2(1e-5));

@@ -48,7 +48,7 @@ void main()
     PS_Position = world.xyz;
     PS_UV       = VS_UV;
 
-    const PointLightBuffer light = GetPointLight(pointLightSceneDataDepthBuffer.PointLightBufferIndex);
+    const PointLightBuffer light = GetPointLightProperitiesBuffer(pointLightSceneDataDepthBuffer.PointLightPropertiesBufferPtr, pointLightSceneDataDepthBuffer.PointLightBufferIndex);
     gl_Position = light.LightSpaceMatrix[pointLightSceneDataDepthBuffer.PointLightViewIndex] * world;
  
 }

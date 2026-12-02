@@ -163,9 +163,9 @@ void GameSystem::DebugUpdate(float deltaTime)
 
     imGuiSystem.Separator();
 
-    for (int x = 0; x < memoryPoolSystem.MemoryPoolSubBufferInfo(kDirectionalLightBuffer).ActiveCount; x++)
+    for (int x = 0; x < memoryPoolSystem.MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId].ActiveCount(); x++)
     {
-        DirectionalLight& directionalLight = memoryPoolSystem.UpdateDirectionalLight(x);
+        DirectionalLight& directionalLight =        memoryPoolSystem.MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId].UpdateMemoryPoolObject<DirectionalLight>(x);
         if (ImGui::SliderFloat3("DLightColor ",     &directionalLight.LightColor.x, 0.0f, 1.0f));
         if (ImGui::SliderFloat3("DLightDirection ", &directionalLight.LightDirection.x, -1.0f, 1.0f));
         if (ImGui::SliderFloat("DLightIntensity ",  &directionalLight.LightIntensity, 0.0f, 10.0f));
@@ -184,7 +184,7 @@ void GameSystem::DebugUpdate(float deltaTime)
     int x = 0;
     for (auto [entity, light] : gameObjectSystem.EntityRegistry.view<PointLightComponent>().each())
     {
-        PointLight& pointLight = lightSystem.GetPointLight(light.PointLightMemoryPoolIndex);
+        PointLight& pointLight = memoryPoolSystem.MemoryPoolMap[lightSystem.PointLightMemoryPoolId].UpdateMemoryPoolObject<PointLight>(light.PointLightMemoryPoolIndex);
         if (ImGui::SliderFloat3("PLightColor " + x, &pointLight.LightColor.x, 0.0f, 1.0f))  light.DirtyFlag = true;
         if (ImGui::SliderFloat3("PLightPosition" + x, &pointLight.LightPosition.x, -3000.0f, 3000.0f))  light.DirtyFlag = true;
         if (ImGui::SliderFloat("PLightRadius " + x, &pointLight.LightRadius, 0.0f, 500.0f))  light.DirtyFlag = true;

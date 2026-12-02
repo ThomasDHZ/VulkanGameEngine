@@ -207,8 +207,6 @@ public:
 	
 	MeshPropertiesStruct&									 UpdateMesh(uint32 index);
 	GPUMaterial&											 UpdateMaterial(uint32 index);
-	DirectionalLight&										 UpdateDirectionalLight(uint32 index);
-	PointLight&												 UpdatePointLight(uint32 index);
 	TextureMetadataHeader&									 UpdateTexture2DMetadataHeader(uint32 index);
 	TextureMetadataHeader&									 UpdateTexture3DMetadataHeader(uint32 index);
 	TextureMetadataHeader&									 UpdateTextureCubeMapMetadataHeader(uint32 index);
@@ -223,8 +221,6 @@ public:
 
 	Vector<MeshPropertiesStruct>							 MeshBufferList();
 	Vector<GPUMaterial>										 MaterialBufferList();
-	Vector<DirectionalLight>								 DirectionalLightBufferList();
-	Vector<PointLight>										 PointLightBufferList();
 	//Vector<SpriteInstance>									 SpriteInstanceBufferList();
 	//uint32													 FindFirstAlphaSpriteIndex();
 

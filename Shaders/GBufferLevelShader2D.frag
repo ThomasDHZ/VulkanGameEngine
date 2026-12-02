@@ -171,7 +171,7 @@ void main()
     tN = normalize(tN);
     vec3 normalWS = normalize(TBN * tN);
 
-    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLight(0).LightDirection));
+    vec3 Lts = normalize(transpose(TBN) * normalize(-GetDirectionalLightProperitiesBuffer(sceneDataPushConstant.DirectionalLightPropertiesBufferPtr, 0).LightDirection));
     float selfShadow = HeightSelfShadowTiled(finalUV, Lts, packedMaterial.NormalTextureId, m.Height);
 
     vec3 perspectiveWorldPos = WorldPos;

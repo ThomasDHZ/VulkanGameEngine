@@ -15,8 +15,6 @@
 
 layout(push_constant) uniform LightingPushConstants
 {
-    float    PointLightShadowMapCellSize;
-    int      PointLightViewIndex;
     uint64_t SceneDataBufferPtr; 
     uint64_t MeshPropertiesBufferPtr; 
     uint64_t MaterialPropertiesBufferPtr; 

@@ -96,6 +96,6 @@ void main()
 	PS_UVOffset = VS_UVOffset;
     PS_SpriteId = VS_SpriteId;
 
-    const PointLightBuffer light = GetPointLight(pointLightSceneDataDepthBuffer.PointLightBufferIndex);
+    const PointLightBuffer light = GetPointLightProperitiesBuffer(pointLightSceneDataDepthBuffer.PointLightPropertiesBufferPtr, pointLightSceneDataDepthBuffer.PointLightBufferIndex);
     gl_Position = light.LightSpaceMatrix[pointLightSceneDataDepthBuffer.PointLightViewIndex] * world;
 }
