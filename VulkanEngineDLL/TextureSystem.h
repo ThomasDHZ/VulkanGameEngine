@@ -7,7 +7,7 @@
 #include "FileSystem.h"
 #include <vk_mem_alloc.h>
 #include "VulkanRenderPass.h"
-
+#include <TextureDescriptorSetManager.h>
 
 struct TextureLoader
 {
@@ -58,29 +58,33 @@ private:
     TextureSystem(TextureSystem&&) = delete;
     TextureSystem& operator=(TextureSystem&&) = delete;
 
+    TextureDescriptorSetManager Texture2dManager;
+    TextureDescriptorSetManager Texture3dManager;
+    TextureDescriptorSetManager CubeMapManager;
 
-    TextureReturnFileData LoadGeneralTexture(const TextureLoader& textureLoader);
-    TextureReturnFileData LoadPngTexture(const TextureLoader& textureLoader);
-    TextureReturnFileData LoadKtxTexture(const TextureLoader& textureLoader);
+    TextureReturnFileData       LoadGeneralTexture(const TextureLoader& textureLoader);
+    TextureReturnFileData       LoadPngTexture(const TextureLoader& textureLoader);
+    TextureReturnFileData       LoadKtxTexture(const TextureLoader& textureLoader);
 
 public:
 
-    Vector<Texture>                                                TextureList;
-    Vector<Texture>                                                Texture3DList;
-    Vector<Texture>                                                CubeMapTextureList;
+    Vector<Texture>             TextureList;
+    Vector<Texture>             Texture3DList;
+    Vector<Texture>             CubeMapTextureList;
 
-    Texture                  LoadTexture(const String& texturePath);
-    Texture                  LoadTexture(const TextureLoader& textureLoader);
-    void                     GenerateTexture(VkGuid& renderPassId, Vector<PushConstantUpdateRule>* pushConstantUpdates = nullptr);
+    Texture                     LoadTexture(const String& texturePath);
+    Texture                     LoadTexture(const TextureLoader& textureLoader);
+    void                        GenerateTexture(VkGuid& renderPassId, Vector<PushConstantUpdateRule>* pushConstantUpdates = nullptr);
+    uint32                      AddToMemoryPool(VulkanTexture& texture);
 
-    Texture                  FindTexture(const VkGuid& textureId);
-    Texture                  FindTexture3D(const VkGuid& textureId);
-    Texture                  FindCubeMapTexture(const VkGuid& textureId);
-    const bool               TextureExists(const TextureGuid& textureGuid) const;
-    const bool               Texture3DExists(const TextureGuid& textureGuid) const;
-    const bool               CubeMapTextureExists(const TextureGuid& textureGuid) const;
-    void                     DestroyTexture(const VkGuid& textureId);
-    void                     Destroy();
+    Texture                     FindTexture(const VkGuid& textureId);
+    Texture                     FindTexture3D(const VkGuid& textureId);
+    Texture                     FindCubeMapTexture(const VkGuid& textureId);
+    const bool                  TextureExists(const TextureGuid& textureGuid) const;
+    const bool                  Texture3DExists(const TextureGuid& textureGuid) const;
+    const bool                  CubeMapTextureExists(const TextureGuid& textureGuid) const;
+    void                        DestroyTexture(const VkGuid& textureId);
+    void                        Destroy();
 };
 ENGINE_DLL_EXPORT extern  TextureSystem& textureSystem;
 inline TextureSystem& TextureSystem::Get()

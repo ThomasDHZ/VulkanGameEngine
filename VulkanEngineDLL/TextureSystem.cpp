@@ -61,8 +61,7 @@ Texture TextureSystem::LoadTexture(const TextureLoader& textureLoader)
 	};
 
 	SceneDataBuffer& sceneData = memoryPoolSystem.UpdateSceneDataBuffer();
-
-	texture.gpuTextureBufferIndex = memoryPoolSystem.AddToMemoryPool(texture.texture);
+	texture.gpuTextureBufferIndex = AddToMemoryPool(texture.texture);
 	if (texture.texture.IsCubeMap()) CubeMapTextureList.emplace_back(texture);
 	else TextureList.emplace_back(texture);
 	return texture;
@@ -402,7 +401,7 @@ void TextureSystem::DestroyTexture(const VkGuid& textureId)
 		Texture texture = FindTexture(textureId);
 		if (!texture.texture.IsRenderPassAttachment())
 		{
-			memoryPoolSystem.Texture2dManager.FreeTexture(texture.gpuTextureBufferIndex);
+			Texture2dManager.FreeTexture(texture.gpuTextureBufferIndex);
 			texture.texture.DestroyTexture();
 			texture.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
@@ -416,7 +415,7 @@ void TextureSystem::DestroyTexture(const VkGuid& textureId)
 	for (auto& texture3D : Texture3DList)
 	{
 		Texture texture = FindTexture3D(textureId);
-		memoryPoolSystem.Texture3dManager.FreeTexture(texture3D.gpuTextureBufferIndex);
+		Texture3dManager.FreeTexture(texture3D.gpuTextureBufferIndex);
 		texture3D.texture.DestroyTexture();
 		texture3D.imGuiDescriptorSet = VK_NULL_HANDLE;
 		Texture3DList.erase(std::remove_if(Texture3DList.begin(), Texture3DList.end(), [&textureId](const Texture& texture)
@@ -431,7 +430,7 @@ void TextureSystem::DestroyTexture(const VkGuid& textureId)
 		Texture texture = FindCubeMapTexture(textureId);
 		if (!cubeMap.texture.IsRenderPassAttachment())
 		{
-			memoryPoolSystem.CubeMapManager.FreeTexture(cubeMap.gpuTextureBufferIndex);
+			CubeMapManager.FreeTexture(cubeMap.gpuTextureBufferIndex);
 			cubeMap.texture.DestroyTexture();
 			cubeMap.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
@@ -449,7 +448,7 @@ void TextureSystem::Destroy()
 	{
 		if (!texture.texture.IsRenderPassAttachment())
 		{
-			memoryPoolSystem.Texture2dManager.FreeTexture(texture.gpuTextureBufferIndex);
+			Texture2dManager.FreeTexture(texture.gpuTextureBufferIndex);
 			texture.texture.DestroyTexture();
 			texture.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
@@ -458,7 +457,7 @@ void TextureSystem::Destroy()
 
 	for (auto& texture3D : Texture3DList)
 	{
-		memoryPoolSystem.Texture3dManager.FreeTexture(texture3D.gpuTextureBufferIndex);
+		Texture3dManager.FreeTexture(texture3D.gpuTextureBufferIndex);
 		texture3D.texture.DestroyTexture();
 		texture3D.imGuiDescriptorSet = VK_NULL_HANDLE;
 	}
@@ -468,10 +467,26 @@ void TextureSystem::Destroy()
 	{
 		if (!cubeMap.texture.IsRenderPassAttachment())
 		{
-			memoryPoolSystem.CubeMapManager.FreeTexture(cubeMap.gpuTextureBufferIndex);
+			CubeMapManager.FreeTexture(cubeMap.gpuTextureBufferIndex);
 			cubeMap.texture.DestroyTexture();
 			cubeMap.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
 	}
 	CubeMapTextureList.clear();
+}
+
+uint32 TextureSystem::AddToMemoryPool(VulkanTexture& texture)
+{
+	if (texture.IsCubeMap())
+	{
+		uint32 gpuTextureIndex = CubeMapManager.AllocateTexture();
+		memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.CubeMapDescriptorBinding);
+		return gpuTextureIndex;
+	}
+	else
+	{
+		uint32 gpuTextureIndex = Texture2dManager.AllocateTexture();
+		memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.Texture2DBinding);
+		return gpuTextureIndex;
+	}
 }

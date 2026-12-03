@@ -65,50 +65,6 @@ struct SpriteInstance
 	uint  SpriteLayer;
 };
 
-struct TextureDescriptorSetManager
-{
-	uint32              ActiveCount = 0;
-	uint32              Capacity = 0;
-	Vector<byte>        IsSlotActive;   // 0 = inactive, 1 = active
-	Vector<uint32>      FreeIndices;
-
-	uint32 AllocateTexture()
-	{
-		if (!FreeIndices.empty())
-		{
-			uint32 index = FreeIndices.back();
-			FreeIndices.pop_back();
-			IsSlotActive[index] = 1;
-			if (index + 1 > ActiveCount)
-				ActiveCount = index + 1;
-			return index;
-		}
-		if (ActiveCount == Capacity) Resize(Capacity == 0 ? 16 : Capacity * 2);
-
-		uint32 index = ActiveCount++;
-		IsSlotActive[index] = 1;
-		return index;
-	}
-
-	void FreeTexture(uint32 index)
-	{
-		if (index >= Capacity || !IsSlotActive[index])
-			return;
-
-		IsSlotActive[index] = 0;
-		FreeIndices.push_back(index);
-		while (ActiveCount > 0 && !IsSlotActive[ActiveCount - 1]) ActiveCount--;
-	}
-
-	void Resize(uint32 newCapacity)
-	{
-		if (newCapacity < ActiveCount) throw std::invalid_argument("New capacity can't be less than ActiveCount");
-
-		Capacity = newCapacity;
-		IsSlotActive.resize(newCapacity, 0);
-	}
-};
-
 struct SceneDataBuffer
 {
 	alignas(4) uint32 HDRMapInputIndex;
@@ -167,48 +123,37 @@ private:
 	//void													 SwapSpriteInstanceMemoryPoolElement(uint32 oldSlotIndex, uint32 newSlotIndex);
 
 public:
+	static constexpr size_t	    Texture2DInitialCapacity = 4096;
+	static constexpr uint32	    Texture3DInitialCapacity = 128;
+	static constexpr uint32	    TextureCubeMapInitialCapacity = 128;
 
-	static constexpr uint									 Texture2DBinding = 0;
-	static constexpr uint									 Texture3DBinding = 1;
-	static constexpr uint									 CubeMapDescriptorBinding = 2;
-
-	static constexpr size_t									 Texture2DInitialCapacity = 4096;
-	static constexpr uint32									 Texture3DInitialCapacity = 128; 
-	static constexpr uint32									 TextureCubeMapInitialCapacity = 128;
+	static constexpr uint	    Texture2DBinding = 0;
+	static constexpr uint	    Texture3DBinding = 1;
+	static constexpr uint	    CubeMapDescriptorBinding = 2;
 
 	VulkanBoundDescriptorSet								 descripterPool;
 	UnorderedMap<uint32, MemoryPool>						 MemoryPoolMap;
-	TextureDescriptorSetManager								 Texture2dManager;
-	TextureDescriptorSetManager								 Texture3dManager;
-	TextureDescriptorSetManager								 CubeMapManager;
 
 	uint32													 SceneDataBufferIndex = UINT32_MAX;
 	void*													 SceneDataPtr = nullptr;
 	bool													 IsSceneBufferDirty = true;
 
-	uint32													 GpuDataBufferIndex = UINT32_MAX;
-	size_t													 GpuDataBufferMemoryPoolSize = UINT32_MAX;
-	Vector<byte>											 GpuDataBufferMemoryPool;
-	void*													 MappedBufferPtr = nullptr;
-	bool													 IsHeaderDirty = true;
-	bool													 IsDescriptorSetDirty = true;
-
 	void													 StartUp();
 	void													 UpdateMemoryPool();
+	SceneDataBuffer&										 UpdateSceneDataBuffer();
+	const Vector<VkDescriptorBufferInfo>					 GetSceneDataBufferDescriptor() const;
+	const Vector<VkDescriptorImageInfo>						 GetSubPassInputTextureDescriptor(VkGuid& renderPassId) const;
+	const MemoryPoolLoader									 GetMemoryPoolInfo();
+
 	//void													 SortSpriteInstancePool();
 
 	//SpriteInstance&											 UpdateSpriteInstance(uint32 index);
-	SceneDataBuffer&										 UpdateSceneDataBuffer();
 
-	uint32													 AddToMemoryPool(VulkanTexture& texture);
 	//Vector<SpriteInstance*>									 GetActiveSpriteInstancePointers();
 
 	//Vector<SpriteInstance>									 SpriteInstanceBufferList();
 	//uint32													 FindFirstAlphaSpriteIndex();
 
-	const Vector<VkDescriptorBufferInfo>					 GetSceneDataBufferDescriptor() const;
-	const Vector<VkDescriptorImageInfo>						 GetSubPassInputTextureDescriptor(VkGuid& renderPassId) const;
-	const MemoryPoolLoader									 GetMemoryPoolInfo();
 };
 ENGINE_DLL_EXPORT extern  MemoryPoolSystem& memoryPoolSystem;
 inline MemoryPoolSystem& MemoryPoolSystem::Get()

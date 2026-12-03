@@ -219,22 +219,6 @@ SceneDataBuffer& MemoryPoolSystem::UpdateSceneDataBuffer()
     return *reinterpret_cast<SceneDataBuffer*>(SceneDataPtr);
 }
 
-uint32 MemoryPoolSystem::AddToMemoryPool(VulkanTexture& texture)
-{
-    if (texture.IsCubeMap())
-    {
-        uint32 gpuTextureIndex = CubeMapManager.AllocateTexture();
-        memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.CubeMapDescriptorBinding);
-        return gpuTextureIndex;
-    }
-    else
-    {
-        uint32 gpuTextureIndex = Texture2dManager.AllocateTexture();
-        memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.Texture2DBinding);
-        return gpuTextureIndex;
-    }
-}
-
 //Vector<SpriteInstance*> MemoryPoolSystem::GetActiveSpriteInstancePointers()
 //{
 //    auto& sub = MemorySubPoolHeader[kSpriteInstanceBuffer];

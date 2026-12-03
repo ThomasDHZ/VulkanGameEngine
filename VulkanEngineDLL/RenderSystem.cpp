@@ -44,7 +44,7 @@ RenderPassGuid RenderSystem::LoadRenderPass(RenderPassLoader& renderPassLoader, 
         Texture texture = Texture
         {
            .textureGuid = renderPassLoader.AttachmentList[x].RenderedTextureId,
-           .gpuTextureBufferIndex = memoryPoolSystem.AddToMemoryPool(attachment),
+           .gpuTextureBufferIndex = textureSystem.AddToMemoryPool(attachment),
            .texture = attachment,
            .imGuiDescriptorSet = UsingImGui ? ImGui_ImplVulkan_AddTexture(texture.texture.TextureSampler(), texture.texture.TextureViews().front(), VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) : nullptr
         };
