@@ -402,7 +402,7 @@ void TextureSystem::DestroyTexture(const VkGuid& textureId)
 		Texture texture = FindTexture(textureId);
 		if (!texture.texture.IsRenderPassAttachment())
 		{
-			if (texture.gpuTextureBufferIndex != UINT32_MAX) memoryPoolSystem.FreeObject(kTexture2DMetadataBuffer, texture.gpuTextureBufferIndex);
+			memoryPoolSystem.Texture2dManager.FreeTexture(texture.gpuTextureBufferIndex);
 			texture.texture.DestroyTexture();
 			texture.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
@@ -416,7 +416,7 @@ void TextureSystem::DestroyTexture(const VkGuid& textureId)
 	for (auto& texture3D : Texture3DList)
 	{
 		Texture texture = FindTexture3D(textureId);
-		if (texture3D.gpuTextureBufferIndex != UINT32_MAX) memoryPoolSystem.FreeObject(kTexture3DMetadataBuffer, texture3D.gpuTextureBufferIndex);
+		memoryPoolSystem.Texture3dManager.FreeTexture(texture3D.gpuTextureBufferIndex);
 		texture3D.texture.DestroyTexture();
 		texture3D.imGuiDescriptorSet = VK_NULL_HANDLE;
 		Texture3DList.erase(std::remove_if(Texture3DList.begin(), Texture3DList.end(), [&textureId](const Texture& texture)
@@ -431,7 +431,7 @@ void TextureSystem::DestroyTexture(const VkGuid& textureId)
 		Texture texture = FindCubeMapTexture(textureId);
 		if (!cubeMap.texture.IsRenderPassAttachment())
 		{
-			if (cubeMap.gpuTextureBufferIndex != UINT32_MAX) memoryPoolSystem.FreeObject(kTextureCubeMapMetadataBuffer, cubeMap.gpuTextureBufferIndex);
+			memoryPoolSystem.CubeMapManager.FreeTexture(cubeMap.gpuTextureBufferIndex);
 			cubeMap.texture.DestroyTexture();
 			cubeMap.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
@@ -449,7 +449,7 @@ void TextureSystem::Destroy()
 	{
 		if (!texture.texture.IsRenderPassAttachment())
 		{
-			if (texture.gpuTextureBufferIndex != UINT32_MAX) memoryPoolSystem.FreeObject(kTexture2DMetadataBuffer, texture.gpuTextureBufferIndex);
+			memoryPoolSystem.Texture2dManager.FreeTexture(texture.gpuTextureBufferIndex);
 			texture.texture.DestroyTexture();
 			texture.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
@@ -458,7 +458,7 @@ void TextureSystem::Destroy()
 
 	for (auto& texture3D : Texture3DList)
 	{
-		if (texture3D.gpuTextureBufferIndex != UINT32_MAX) memoryPoolSystem.FreeObject(kTexture3DMetadataBuffer, texture3D.gpuTextureBufferIndex);
+		memoryPoolSystem.Texture3dManager.FreeTexture(texture3D.gpuTextureBufferIndex);
 		texture3D.texture.DestroyTexture();
 		texture3D.imGuiDescriptorSet = VK_NULL_HANDLE;
 	}
@@ -468,7 +468,7 @@ void TextureSystem::Destroy()
 	{
 		if (!cubeMap.texture.IsRenderPassAttachment())
 		{
-			if (cubeMap.gpuTextureBufferIndex != UINT32_MAX) memoryPoolSystem.FreeObject(kTextureCubeMapMetadataBuffer, cubeMap.gpuTextureBufferIndex);
+			memoryPoolSystem.CubeMapManager.FreeTexture(cubeMap.gpuTextureBufferIndex);
 			cubeMap.texture.DestroyTexture();
 			cubeMap.imGuiDescriptorSet = VK_NULL_HANDLE;
 		}
