@@ -480,13 +480,13 @@ uint32 TextureSystem::AddToMemoryPool(VulkanTexture& texture)
 	if (texture.IsCubeMap())
 	{
 		uint32 gpuTextureIndex = CubeMapManager.AllocateTexture();
-		memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.CubeMapDescriptorBinding);
+		memoryPoolSystem.DescripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.CubeMapDescriptorBinding);
 		return gpuTextureIndex;
 	}
 	else
 	{
 		uint32 gpuTextureIndex = Texture2dManager.AllocateTexture();
-		memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.Texture2DBinding);
+		memoryPoolSystem.DescripterPool.UpdateTextureDescriptorSet(gpuTextureIndex, texture, memoryPoolSystem.Texture2DBinding);
 		return gpuTextureIndex;
 	}
 }

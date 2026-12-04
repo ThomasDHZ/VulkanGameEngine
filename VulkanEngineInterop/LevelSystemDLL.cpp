@@ -17,7 +17,7 @@ void LevelSystem_LevelEditorRenderPass(const char* levelPath)
 
 RenderPassNodeDLL* LevelSystem_CreateDrawCommands(VkCommandBuffer& commandBuffer, const float& deltaTime, size_t* renderPassNodeCount)
 {
-    Vector<RenderPassNode> renderPassNodeList = levelSystem.CreateDrawCommands(commandBuffer, deltaTime);
+    Vector<RenderPassNode> renderPassNodeList = levelSystem.CreateDrawCommands(commandBuffer, spriteSystem.SpriteInstanceMemoryPoolId, deltaTime);
     RenderPassNodeDLL* dllList = memorySystem.AddPtrBuffer<RenderPassNodeDLL>(renderPassNodeList.size(), __FILE__, __LINE__, __func__);
 
     if (!dllList && !renderPassNodeList.empty()) return nullptr;

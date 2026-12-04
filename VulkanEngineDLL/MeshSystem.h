@@ -185,7 +185,7 @@ public:
 	 const Vector<Mesh>			   FindMeshByMeshType(MeshTypeEnum meshType);
 	 const Vector<MeshDrawMessage> DrawMesh(const String& meshKey, bool alphaPass);
 	 const Vector<MeshDrawMessage> DrawMesh(MeshTypeEnum meshType, bool alphaPass);
-	 const Vector<MeshDrawMessage> DrawInstancedMesh(uint32 instanceMeshId, bool alphaPass);
+	 const Vector<MeshDrawMessage> DrawInstancedMesh(uint32 instanceMeshId, uint32 instanceMemoryPoolId, bool alphaPass);
 
 	 void						   Update(const float& deltaTime);
 	 void						   Destroy(uint meshId);

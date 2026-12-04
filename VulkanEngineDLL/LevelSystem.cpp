@@ -152,7 +152,7 @@ int LevelSystem::FindLevelLayer(uint meshId)
     else return 0;
 }
 
-Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandBuffer, const float& deltaTime)
+Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandBuffer, uint32 instanceMemoryPoolId, const float& deltaTime)
 {
     Vector<RenderPassNode> renderPassNodeList;
     if (UseIblLighting) renderPassNodeList = iblRenderSystem.CreateDrawCommands(commandBuffer, deltaTime);
@@ -180,7 +180,7 @@ Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandB
                         .PipelinePackageGuid = subPass.PipelinePackageId,
                         .PushConstant = subPass.ShaderPushConstant,
                         .PushConstantUpdateRules = subPass.PushConstantUpdates,
-                        .DrawMeshList = subPass.MeshType != MeshTypeEnum::kMesh_InstanceMesh ? meshSystem.DrawMesh(subPass.MeshType, subPass.AlphaRenderPass) : meshSystem.DrawInstancedMesh(spriteSystem.SpriteMeshId, subPass.AlphaRenderPass),
+                        .DrawMeshList = subPass.MeshType != MeshTypeEnum::kMesh_InstanceMesh ? meshSystem.DrawMesh(subPass.MeshType, subPass.AlphaRenderPass) : meshSystem.DrawInstancedMesh(spriteSystem.SpriteMeshId,  instanceMemoryPoolId, subPass.AlphaRenderPass),
                         .RenderPassInputs = subPass.InputTextureList,
                         .RenderPassOutputs = subPass.OutputTextureList,
                         .CustomDrawCommand = subPass.CustomDrawCommand,

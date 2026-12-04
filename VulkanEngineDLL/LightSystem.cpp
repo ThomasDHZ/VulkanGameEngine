@@ -13,7 +13,7 @@ void LightSystem::UpdateDirectionalLightViewProjection(DirectionalLightComponent
 {
     SpriteInstance playerSprite = spriteSystem.FindPlayerSpriteInstance();
 
-    DirectionalLight& light = memoryPoolSystem.MemoryPoolMap[DirectionalLightMemoryPoolId].UpdateMemoryPoolObject<DirectionalLight>(lightComponent.DirectionalLightMemoryPoolIndex);
+    DirectionalLight& light = memoryPoolSystem.FindMemoryPool(DirectionalLightMemoryPoolId).UpdateMemoryPoolObject<DirectionalLight>(lightComponent.DirectionalLightMemoryPoolIndex);
     vec3 L = glm::normalize(light.LightDirection);
     vec3 up = abs(L.y) > 0.99f ? vec3(0.0f, 0.0f, 1.0f) : vec3(0.0f, 1.0f, 0.0f);
 
@@ -35,7 +35,7 @@ void LightSystem::UpdateDirectionalLightViewProjection(DirectionalLightComponent
 
 void LightSystem::UpdatePointLightViewProjection(PointLightComponent& lightComponent)
 {
-    PointLight& light = memoryPoolSystem.MemoryPoolMap[PointLightMemoryPoolId].UpdateMemoryPoolObject<PointLight>(lightComponent.PointLightMemoryPoolIndex);
+    PointLight& light = memoryPoolSystem.FindMemoryPool(PointLightMemoryPoolId).UpdateMemoryPoolObject<PointLight>(lightComponent.PointLightMemoryPoolIndex);
 
     mat4 projectionMatrix = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10000.0f);
     vec3 trueLightPosition = vec3(light.LightPosition.x, light.LightPosition.y, light.LightPosition.z + float(light.LightLayer) * LayerDistance);
@@ -54,8 +54,8 @@ uint32 LightSystem::LoadLight(const nlohmann::json& json)
     {
         case kDirectionalLightComponent:
         {
-            uint32 poolIndex = memoryPoolSystem.MemoryPoolMap[DirectionalLightMemoryPoolId].AllocateObject();
-            DirectionalLight& directionalLight = memoryPoolSystem.MemoryPoolMap[DirectionalLightMemoryPoolId].UpdateMemoryPoolObject<DirectionalLight>(poolIndex);
+            uint32 poolIndex = memoryPoolSystem.FindMemoryPool(DirectionalLightMemoryPoolId).AllocateObject();
+            DirectionalLight& directionalLight = memoryPoolSystem.FindMemoryPool(DirectionalLightMemoryPoolId).UpdateMemoryPoolObject<DirectionalLight>(poolIndex);
             directionalLight = DirectionalLight
             {
                 .LightColor = vec3(json["LightColor"][0], json["LightColor"][1], json["LightColor"][2]),
@@ -69,8 +69,8 @@ uint32 LightSystem::LoadLight(const nlohmann::json& json)
         }
         case kPointLightComponent:
         {
-            uint32 poolIndex = memoryPoolSystem.MemoryPoolMap[PointLightMemoryPoolId].AllocateObject();
-            PointLight& pointLight = memoryPoolSystem.MemoryPoolMap[PointLightMemoryPoolId].UpdateMemoryPoolObject<PointLight>(poolIndex);
+            uint32 poolIndex = memoryPoolSystem.FindMemoryPool(PointLightMemoryPoolId).AllocateObject();
+            PointLight& pointLight = memoryPoolSystem.FindMemoryPool(PointLightMemoryPoolId).UpdateMemoryPoolObject<PointLight>(poolIndex);
             pointLight = PointLight
             {
                 .LightPosition = vec3(json["LightPosition"][0], json["LightPosition"][1], json["LightPosition"][2]),
@@ -104,8 +104,8 @@ uint LightSystem::AllocateLight(GameObjectTypeEnum lightType)
 {
     switch (lightType)
     {
-        case kDirectionalLightComponent: return memoryPoolSystem.MemoryPoolMap[DirectionalLightMemoryPoolId].AllocateObject(); break;
-        case kPointLightComponent:       return memoryPoolSystem.MemoryPoolMap[PointLightMemoryPoolId].AllocateObject();  break;
+        case kDirectionalLightComponent: return memoryPoolSystem.FindMemoryPool(DirectionalLightMemoryPoolId).AllocateObject(); break;
+        case kPointLightComponent:       return memoryPoolSystem.FindMemoryPool(PointLightMemoryPoolId).AllocateObject();  break;
         default: std::cerr << "Not a Light Component" << std::endl;
     }
     return UINT32_MAX;
@@ -113,21 +113,21 @@ uint LightSystem::AllocateLight(GameObjectTypeEnum lightType)
 
 DirectionalLight& LightSystem::GetDirectionalLight(uint directionalLightId)
 {
-    return memoryPoolSystem.MemoryPoolMap[DirectionalLightMemoryPoolId].UpdateMemoryPoolObject<DirectionalLight>(directionalLightId);
+    return memoryPoolSystem.FindMemoryPool(DirectionalLightMemoryPoolId).UpdateMemoryPoolObject<DirectionalLight>(directionalLightId);
 }
 
 
 PointLight& LightSystem::GetPointLight(uint pointLightId)
 {
-    return memoryPoolSystem.MemoryPoolMap[PointLightMemoryPoolId].UpdateMemoryPoolObject<PointLight>(pointLightId);
+    return memoryPoolSystem.FindMemoryPool(PointLightMemoryPoolId).UpdateMemoryPoolObject<PointLight>(pointLightId);
 }
 
 uint LightSystem::FindDirectionalLightIndex(void* ptr)
 {
-    return memoryPoolSystem.MemoryPoolMap[DirectionalLightMemoryPoolId].FindMemoryPoolIndexByPtr(ptr);
+    return memoryPoolSystem.FindMemoryPool(DirectionalLightMemoryPoolId).FindMemoryPoolIndexByPtr(ptr);
 }
 
 uint LightSystem::FindPointLightIndex(void* ptr)
 {
-    return memoryPoolSystem.MemoryPoolMap[PointLightMemoryPoolId].FindMemoryPoolIndexByPtr(ptr);
+    return memoryPoolSystem.FindMemoryPool(PointLightMemoryPoolId).FindMemoryPoolIndexByPtr(ptr);
 }

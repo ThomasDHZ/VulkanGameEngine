@@ -110,50 +110,59 @@ private:
 	MemoryPoolSystem(MemoryPoolSystem&&) = delete;
 	MemoryPoolSystem& operator=(MemoryPoolSystem&&) = delete;
 
-	static constexpr size_t									 MeshInitialCapacity = 4;
-	static constexpr size_t									 MaterialInitialCapacity = 4;
-	static constexpr size_t									 DirectionalLightInitialCapacity = 4;
-	static constexpr size_t									 PointLightInitialCapacity = 4;
+	static constexpr size_t				MeshInitialCapacity = 16;
+	static constexpr size_t				MaterialInitialCapacity = 16;
+	static constexpr size_t				DirectionalLightInitialCapacity = 16;
+	static constexpr size_t				PointLightInitialCapacity = 16;
 
-	uint													 NextMemoryPoolIndex = 0;
-	Vector<uint32>											 FreeMemoryPoolIds;
-	uint32													 GetNextMemoryPoolId();
-	void													 CreateGlobalBindlessDescriptorSet();
-	//void													 SwapMemoryPoolElement(MemoryPoolTypes memoryPoolType, uint32 oldSlotIndex, uint32 newSlotIndex);
-	//void													 SwapSpriteInstanceMemoryPoolElement(uint32 oldSlotIndex, uint32 newSlotIndex);
+	static constexpr uint32				Texture2DInitialCapacity = 4096;
+	static constexpr uint32				Texture3DInitialCapacity = 128;
+	static constexpr uint32				TextureCubeMapInitialCapacity = 128;
+
+
+	uint								NextMemoryPoolIndex = 0;
+	Vector<uint32>					    FreeMemoryPoolIds;
+
+	void*								SceneDataPtr = nullptr;
+	bool								IsSceneBufferDirty = true;
+
+	UnorderedMap<uint32, MemoryPool>	MemoryPoolMap;
+
+	uint32								GetNextMemoryPoolId();
+	void								CreateGlobalBindlessDescriptorSet();
 
 public:
-	static constexpr size_t	    Texture2DInitialCapacity = 4096;
-	static constexpr uint32	    Texture3DInitialCapacity = 128;
-	static constexpr uint32	    TextureCubeMapInitialCapacity = 128;
 
-	static constexpr uint	    Texture2DBinding = 0;
-	static constexpr uint	    Texture3DBinding = 1;
-	static constexpr uint	    CubeMapDescriptorBinding = 2;
+	static constexpr uint				Texture2DBinding = 0;
+	static constexpr uint				Texture3DBinding = 1;
+	static constexpr uint				CubeMapDescriptorBinding = 2;
 
-	VulkanBoundDescriptorSet								 descripterPool;
-	UnorderedMap<uint32, MemoryPool>						 MemoryPoolMap;
+	uint32								SceneDataBufferIndex = UINT32_MAX;
+	VulkanBoundDescriptorSet			DescripterPool;
 
-	uint32													 SceneDataBufferIndex = UINT32_MAX;
-	void*													 SceneDataPtr = nullptr;
-	bool													 IsSceneBufferDirty = true;
+	template<typename T>
+	uint AddMemoryPool(Vector<T>& objectList, uint32 initialCapacity, bool compactMemoryPool)
+	{
+		return AddMemoryPool(objectList.data(), sizeof(T), objectList.size(), compactMemoryPool);
+	}
 
-	void													 StartUp();
-	void													 UpdateMemoryPool();
-	SceneDataBuffer&										 UpdateSceneDataBuffer();
-	const Vector<VkDescriptorBufferInfo>					 GetSceneDataBufferDescriptor() const;
-	const Vector<VkDescriptorImageInfo>						 GetSubPassInputTextureDescriptor(VkGuid& renderPassId) const;
-	const MemoryPoolLoader									 GetMemoryPoolInfo();
+	template<typename T>
+	uint AddMemoryPool(Vector<T>& objectList, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool)
+	{
+		return AddMemoryPool(objectList.data(), sizeof(T), objectList.size(), memoryPoolGpuHeaderSize, compactMemoryPool);
+	}
 
-	//void													 SortSpriteInstancePool();
-
-	//SpriteInstance&											 UpdateSpriteInstance(uint32 index);
-
-	//Vector<SpriteInstance*>									 GetActiveSpriteInstancePointers();
-
-	//Vector<SpriteInstance>									 SpriteInstanceBufferList();
-	//uint32													 FindFirstAlphaSpriteIndex();
-
+	void								 StartUp();
+	void								 UpdateMemoryPool();
+	SceneDataBuffer&					 UpdateSceneDataBuffer();
+	//uint								 AddMemoryPool(uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool);
+	//uint								 AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool);
+	//uint								 AddMemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
+	//uint								 AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
+	MemoryPool&							 FindMemoryPool(uint32 memoryPoolId);
+	const Vector<VkDescriptorBufferInfo> GetSceneDataBufferDescriptor() const;
+	const Vector<VkDescriptorImageInfo>	 GetSubPassInputTextureDescriptor(VkGuid& renderPassId) const;
+	const MemoryPoolLoader				 GetMemoryPoolInfo();
 };
 ENGINE_DLL_EXPORT extern  MemoryPoolSystem& memoryPoolSystem;
 inline MemoryPoolSystem& MemoryPoolSystem::Get()

@@ -169,7 +169,6 @@
     <ClInclude Include="MemoryPoolSystem.h" />
     <ClInclude Include="PushConstantRegistry.h" />
     <ClInclude Include="RenderSystem.h" />
-    <ClInclude Include="SkyBox.h" />
     <ClInclude Include="SpriteSystem.h" />
     <ClInclude Include="TextSystem.h" />
     <ClInclude Include="DLL.h" />
@@ -177,7 +176,6 @@
     <ClInclude Include="JsonStruct.h" />
     <ClInclude Include="MaterialSystem.h" />
     <ClInclude Include="MeshSystem.h" />
-    <ClInclude Include="Pixel.h" />
     <ClInclude Include="ShaderSystem.h" />
     <ClInclude Include="TextureSystem.h" />
     <ClInclude Include="Transform2DComponent.h" />
@@ -206,10 +204,8 @@
     <ClCompile Include="LightSystem.cpp" />
     <ClCompile Include="LuaScriptingSystem.cpp" />
     <ClCompile Include="MemoryPoolSystem.cpp" />
-    <ClCompile Include="Pixel.cpp" />
     <ClCompile Include="PushConstantRegistry.cpp" />
     <ClCompile Include="RenderSystem.cpp" />
-    <ClCompile Include="SkyBox.cpp" />
     <ClCompile Include="SpriteSystem.cpp" />
     <ClCompile Include="TextSystem.cpp" />
     <ClCompile Include="Transform2DComponent.cpp" />

@@ -8,7 +8,7 @@ void SpriteSystem::CreateSprite(entt::entity gameObjectId, VkGuid& spriteVramId)
     Sprite sprite = gameObjectSystem.EntityRegistry.emplace<Sprite>(gameObjectId, Sprite
         {
             .GameObjectId = gameObjectId,
-            .SpriteInstanceId = SpriteInstanceMemoryPool.AllocateObject(),
+            .SpriteInstanceId = memoryPoolSystem.FindMemoryPool(SpriteInstanceMemoryPoolId).AllocateObject(),
             .CurrentAnimationId = 0,
             .CurrentFrame = 0,
             .SpriteLayer = FindSpriteVram(spriteVramId).SpriteLayer,
@@ -16,11 +16,6 @@ void SpriteSystem::CreateSprite(entt::entity gameObjectId, VkGuid& spriteVramId)
             .SpriteVramId = spriteVramId,
             .CurrentFrameTime = 0.0f
         });
-}
-
-void SpriteSystem::Startup()
-{
-    SpriteInstanceMemoryPool = MemoryPool(nullptr, sizeof(SpriteInstance), 0, 512u, true);
 }
 
 VramSpriteGuid SpriteSystem::LoadSpriteVRAM(const nlohmann::json& json)
@@ -110,7 +105,7 @@ void SpriteSystem::Update(const float& deltaTime)
         spriteMatrix = glm::scale(spriteMatrix, vec3(transform.GameObjectScale.x, transform.GameObjectScale.y, 1.0f));
 
         const auto& vram = FindSpriteVram(sprite.SpriteVramId);
-        SpriteInstance& spriteInstance = SpriteInstanceMemoryPool.UpdateMemoryPoolObject<SpriteInstance>(sprite.SpriteInstanceId);
+        SpriteInstance& spriteInstance = memoryPoolSystem.FindMemoryPool(SpriteInstanceMemoryPoolId).UpdateMemoryPoolObject<SpriteInstance>(sprite.SpriteInstanceId);
         spriteInstance.SpritePosition = transform.GameObjectPosition;
         spriteInstance.InstanceTransform = spriteMatrix;
         spriteInstance.MaterialId = materialSystem.FindMaterialPoolIndex(vram.SpriteMaterialID);
@@ -133,14 +128,85 @@ void SpriteSystem::Update(const float& deltaTime)
         const ivec2 frame = animation.FrameList[sprite.CurrentFrame];
         spriteInstance.UVOffset = vec4(vram.SpriteUVSize.x * frame.x, vram.SpriteUVSize.y * frame.y, vram.SpriteUVSize.x, vram.SpriteUVSize.y);
 
-        SpriteInstanceMemoryPool.UpdateMemoryPoolObject<SpriteInstance>(sprite.SpriteInstanceId, spriteInstance);
+        memoryPoolSystem.FindMemoryPool(SpriteInstanceMemoryPoolId).UpdateMemoryPoolObject<SpriteInstance>(sprite.SpriteInstanceId, spriteInstance);
     }
-    SpriteInstanceMemoryPool.UpdateMemoryPool(memoryPoolSystem.descripterPool);
+    memoryPoolSystem.FindMemoryPool(SpriteInstanceMemoryPoolId).UpdateMemoryPool(memoryPoolSystem.DescripterPool);
 }
+
+//void SpriteSystem::SortSpriteInstancePool()
+//{
+//    auto& pool = MemorySubPoolHeader[kSpriteInstanceBuffer];
+//    if (!MappedBufferPtr || pool.ActiveCount == 0) return;
+//
+//    byte* base = static_cast<byte*>(MappedBufferPtr) + pool.Offset;
+//    auto spriteAt = [&](uint32 slot) -> const SpriteInstance&
+//        {
+//            return *reinterpret_cast<const SpriteInstance*>(base + slot * pool.Size);
+//        };
+//    auto hasAlpha = [&](uint32 slot)
+//        {
+//            const SpriteInstance& sprite = spriteAt(slot);
+//            const Material& material = materialSystem.FindMaterial(materialSystem.FindMemoryPoolIndexByGuid(sprite.MaterialId));
+//            return (material.FeatureMask & MaterialPropertiesEnum::kMaterialFeature_UsingAlpha) != 0;
+//        };
+//
+//    Vector<uint32> slots;
+//    slots.reserve(pool.ActiveCount);
+//    for (uint32 x = 0; x < pool.IsSlotActive.size(); ++x)
+//    {
+//        if (pool.IsSlotActive[x]) slots.push_back(x);
+//    }
+//
+//    std::stable_sort(slots.begin(), slots.end(), [&](uint32 a, uint32 b)
+//        {
+//            return !hasAlpha(a) && hasAlpha(b);
+//        });
+//
+//    const uint32 slotSize = static_cast<uint32>(slots.size());
+//    Vector<byte> packed(slotSize * pool.Size);
+//    for (uint32 x = 0; x < slotSize; ++x)
+//    {
+//        std::memcpy(packed.data() + x * pool.Size, base + slots[x] * pool.Size, pool.Size);
+//    }
+//    if (slotSize > 0) std::memcpy(base, packed.data(), slotSize * pool.Size);
+//
+//    std::fill(pool.IsSlotActive.begin(), pool.IsSlotActive.end(), byte{ 0x00 });
+//    pool.FreeIndices.clear();
+//    for (uint32 x = 0; x < slotSize; ++x)
+//    {
+//        pool.IsSlotActive[x] = 1;
+//    }
+//    for (uint32 x = slotSize; x < pool.Capacity; ++x)
+//    {
+//        pool.FreeIndices.push_back(pool.Capacity - 1 - x);
+//    }
+//    pool.ActiveCount = slotSize;
+//    pool.IsDirty = true;
+//    RefreshGpuHeaderCounts();
+//}
+//
+//Vector<SpriteInstance*> SpriteSystem::GetActiveSpriteInstancePointers()
+//{
+//    auto& sub = MemorySubPoolHeader[kSpriteInstanceBuffer];
+//    if (sub.ActiveCount == 0 || !MappedBufferPtr) return {};
+//
+//    Vector<SpriteInstance*> pointers;
+//    pointers.reserve(sub.ActiveCount);
+//    byte* base = static_cast<byte*>(MappedBufferPtr) + sub.Offset;
+//    for (uint32 x = 0; x < sub.Capacity; ++x)
+//    {
+//        if (sub.IsSlotActive[x])
+//        {
+//            pointers.push_back(reinterpret_cast<SpriteInstance*>(base + x * sub.Size));
+//        }
+//    }
+//    sub.IsDirty = true;
+//    return pointers;
+//}
 
 Animation2D& SpriteSystem::FindSpriteAnimation(const VramSpriteGuid& vramId, const AnimationListId& animationId)
 {
-    return spriteSystem.SpriteAnimationMap.at(vramId)[animationId];
+    return SpriteAnimationMap.at(vramId)[animationId];
 }
 
 SpriteInstance& SpriteSystem::FindPlayerSpriteInstance()
@@ -150,7 +216,7 @@ SpriteInstance& SpriteSystem::FindPlayerSpriteInstance()
     {
         if (gameObject.GameObjectType == kGameObjectMegaMan)
         {
-            SpriteInstance& spriteInstance = SpriteInstanceMemoryPool.UpdateMemoryPoolObject<SpriteInstance>(sprite.SpriteInstanceId);
+            SpriteInstance& spriteInstance = memoryPoolSystem.FindMemoryPool(SpriteInstanceMemoryPoolId).UpdateMemoryPoolObject<SpriteInstance>(sprite.SpriteInstanceId);
             return spriteInstance;
         }
     }
@@ -158,8 +224,27 @@ SpriteInstance& SpriteSystem::FindPlayerSpriteInstance()
 
 SpriteVram& SpriteSystem::FindSpriteVram(VramSpriteGuid vramSpriteId)
 {
-    return *std::find_if(spriteSystem.SpriteVramList.begin(), spriteSystem.SpriteVramList.end(), [vramSpriteId](const SpriteVram& sprite) { return sprite.VramSpriteID == vramSpriteId; });
+    return *std::find_if(SpriteVramList.begin(), SpriteVramList.end(), [vramSpriteId](const SpriteVram& sprite) { return sprite.VramSpriteID == vramSpriteId; });
 }
+
+//uint32 SpriteSystem::FindFirstAlphaSpriteIndex()
+//{
+//    auto& pool = MemorySubPoolHeader[kSpriteInstanceBuffer];
+//    if (!MappedBufferPtr || pool.ActiveCount == 0) return pool.ActiveCount;
+//
+//    const byte* base = static_cast<const byte*>(MappedBufferPtr) + pool.Offset;
+//    const uint32 limit = std::min(pool.ActiveCount, static_cast<uint32>(pool.IsSlotActive.size()));
+//
+//    for (uint32 x = 0; x < limit; ++x)
+//    {
+//        if (!pool.IsSlotActive[x]) continue;
+//
+//        const SpriteInstance& sprite = *reinterpret_cast<const SpriteInstance*>(base + x * pool.Size);
+//        const Material& material = materialSystem.FindMaterial(materialSystem.FindMemoryPoolIndexByGuid(sprite.MaterialId));
+//        if ((material.FeatureMask & MaterialPropertiesEnum::kMaterialFeature_UsingAlpha) != 0) return x;
+//    }
+//    return pool.ActiveCount;
+//}
 
 void SpriteSystem::SetSpriteAnimation(Sprite* sprite, uint spriteAnimationEnum)
 {

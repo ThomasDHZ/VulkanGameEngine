@@ -128,7 +128,7 @@ public:
     void                                       Update(const float& deltaTime);
     int                                        FindLevelLayer(uint meshId);
 
-    Vector<RenderPassNode>                     CreateDrawCommands(VkCommandBuffer& commandBuffer, const float& deltaTime);
+    Vector<RenderPassNode>                     CreateDrawCommands(VkCommandBuffer& commandBuffer, uint32 instanceMemoryPoolId, const float& deltaTime);
     LevelLayout                                GetLevelLayout();
     Vector<LevelLayer>                         GetLevelLayerList();
     Vector<Vector<uint>>                       GetLevelTileMapList();

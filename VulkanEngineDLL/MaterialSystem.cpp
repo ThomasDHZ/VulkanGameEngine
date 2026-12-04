@@ -43,8 +43,8 @@ VkGuid MaterialSystem::LoadMaterial(const nlohmann::json& json)
     material.AlphaCutOff                              = json.value("AlphaCutoff", json.value("AlphaCutOff", 0.1f));
     MaterialList.emplace_back(material);
 
-    uint32 poolIndex = memoryPoolSystem.MemoryPoolMap[MaterialMemoryPoolId].AllocateObject();
-    GPUMaterial& gpuMaterial = memoryPoolSystem.MemoryPoolMap[MaterialMemoryPoolId].UpdateMemoryPoolObject<GPUMaterial>(poolIndex);
+    uint32 poolIndex = memoryPoolSystem.FindMemoryPool(MaterialMemoryPoolId).AllocateObject();
+    GPUMaterial& gpuMaterial = memoryPoolSystem.FindMemoryPool(MaterialMemoryPoolId).UpdateMemoryPoolObject<GPUMaterial>(poolIndex);
     gpuMaterial.AlbedoTextureId                         = material.AlbedoTextureId != VkGuid() ? textureSystem.FindTexture(material.AlbedoTextureId).gpuTextureBufferIndex : UINT32_MAX;
     gpuMaterial.NormalTextureId                         = material.NormalTextureId != VkGuid() ? textureSystem.FindTexture(material.NormalTextureId).gpuTextureBufferIndex : UINT32_MAX;
     gpuMaterial.MroTextureId                            = material.MroTextureId != VkGuid() ? textureSystem.FindTexture(material.MroTextureId).gpuTextureBufferIndex : UINT32_MAX;

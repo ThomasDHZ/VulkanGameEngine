@@ -39,8 +39,8 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
 	}
 
-	uint32 objectIndex = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].AllocateObject();
-	MeshPropertiesStruct& properties = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].UpdateMemoryPoolObject<MeshPropertiesStruct>(objectIndex);
+	uint32 objectIndex = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).AllocateObject();
+	MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(objectIndex);
 	properties.MaterialIndex = UINT32_MAX;
 	properties.MeshTransform = mat4(1.0f);
 
@@ -81,8 +81,8 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
 	}
 
-	uint32 objectIndex = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].AllocateObject();
-	MeshPropertiesStruct& properties = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].UpdateMemoryPoolObject<MeshPropertiesStruct>(objectIndex);
+	uint32 objectIndex = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).AllocateObject();
+	MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(objectIndex);
 	properties.MaterialIndex = UINT32_MAX;
 	properties.MeshLayerIndex = meshLayer;
 	properties.MeshTransform = mat4(1.0f);
@@ -314,7 +314,7 @@ void MeshSystem::Update(const float& deltaTime)
 		if (!mesh.IsTransformDirty && !mesh.IsMaterialDirty) continue;
 
 		bool changed = false;
-		MeshPropertiesStruct& properties = memoryPoolSystem.MemoryPoolMap[MeshMemoryPoolId].UpdateMemoryPoolObject<MeshPropertiesStruct>(mesh.ObjectDataIndex);
+		MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(mesh.ObjectDataIndex);
 		if (mesh.IsTransformDirty)
 		{
 			glm::mat4 model(1.0f);
@@ -464,7 +464,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(MeshTypeEnum meshType, bool a
 	return meshDrawMessageList;
 }
 
-const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshId, bool alphaPass)
+const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshId, uint32 instanceMemoryPoolId, bool alphaPass)
 {
 	//memoryPoolSystem.SortSpriteInstancePool();
 	//const uint32 firstAlpha = memoryPoolSystem.FindFirstAlphaSpriteIndex();
@@ -473,7 +473,8 @@ const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshI
 
 	const Mesh& spriteMesh = meshSystem.FindMesh(instanceMeshId);
 	const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(spriteMesh.SharedAssetId);
-	const VulkanBuffer& instanceBuffer = spriteSystem.SpriteInstanceMemoryPool.MemoryPoolBufferData();
+	const MemoryPool& instanceMemoryPool = memoryPoolSystem.FindMemoryPool(instanceMemoryPoolId);
+	const VulkanBuffer& instanceBuffer = instanceMemoryPool.MemoryPoolBufferData();
 
 	Vector<MeshDrawMessage> meshDrawMessageList;
 	meshDrawMessageList.emplace_back(MeshDrawMessage
@@ -483,12 +484,12 @@ const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshI
 			.VertexBufferBinding = 0,
 			.VertexCount = meshAsset.VertexCount,
 			.IndexCount = meshAsset.IndexCount,
-			.InstanceCount = spriteSystem.SpriteInstanceMemoryPool.ActiveCount(),
+			.InstanceCount = instanceMemoryPool.ActiveCount(),
 			.MeshObjectIndex = spriteMesh.ObjectDataIndex,
 			.FirstIndex = 0,
 			.StartInstanceIndex = 0,
-			.VertexOffset = spriteSystem.SpriteInstanceMemoryPool.MemoryPoolDataStartOffset(),
-			.InstanceOffset = spriteSystem.SpriteInstanceMemoryPool.MemoryPoolDataStartOffset(),
+			.VertexOffset = instanceMemoryPool.MemoryPoolDataStartOffset(),
+			.InstanceOffset = instanceMemoryPool.MemoryPoolDataStartOffset(),
 			.VertexBuffer = instanceBuffer.Buffer(),
 			.IndexBuffer = bufferSystem.FindVulkanBuffer(meshAsset.IndexBufferId).Buffer(),
 		});

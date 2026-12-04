@@ -184,7 +184,7 @@ void RenderSystem::RecreateSwapchain(void* windowHandle, const float& deltaTime)
         {
             renderedTextures[x].texture = renderPass.AttachmentList()[x];
             const uint32 binding = renderedTextures[x].texture.m_textureType == TextureTypeEnum::kTextureType_CubeMap ? memoryPoolSystem.CubeMapDescriptorBinding: memoryPoolSystem.Texture2DBinding;
-            memoryPoolSystem.descripterPool.UpdateTextureDescriptorSet(renderedTextures[x].gpuTextureBufferIndex, renderedTextures[x].texture, binding);
+            memoryPoolSystem.DescripterPool.UpdateTextureDescriptorSet(renderedTextures[x].gpuTextureBufferIndex, renderedTextures[x].texture, binding);
         }
         x++;
     }
@@ -330,10 +330,10 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
             .MipCount = mipCount,
             .LevelHeightScale = levelSystem.HeightScale,
             .SceneDataBufferPtr = bufferSystem.FindVulkanBuffer(memoryPoolSystem.SceneDataBufferIndex).GpuBufferPtr(),
-            .MeshPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[meshSystem.MeshMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
-            .MaterialPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[materialSystem.MaterialMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
-            .DirectionalLightPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
-            .PointLightPropertiesBufferPtr = memoryPoolSystem.MemoryPoolMap[lightSystem.PointLightMemoryPoolId].MemoryPoolBufferData().GpuBufferPtr(),
+            .MeshPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(meshSystem.MeshMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
+            .MaterialPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(materialSystem.MaterialMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
+            .DirectionalLightPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(lightSystem.DirectionalLightMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
+            .PointLightPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(lightSystem.PointLightMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
             .RenderPassResolution = renderPass.RenderPassResolution(),
             .PushConstantUpdateRules = drawMessage.PushConstantUpdateRules
         };
@@ -350,7 +350,6 @@ void RenderSystem::Draw(VkCommandBuffer& commandBuffer, Vector<RenderPassNode>& 
     {
         VulkanRenderPass renderPass = FindRenderPass(renderPassNode.RenderPassGuid);
         String a = renderPassNode.RenderPassGuid.ToString();
-
 
         uint32 mipCount = std::max(1u, renderPassNode.MipCount);
         if (renderPassNode.PreRenderPassCmd) renderPassNode.PreRenderPassCmd(commandBuffer, renderPassNode);

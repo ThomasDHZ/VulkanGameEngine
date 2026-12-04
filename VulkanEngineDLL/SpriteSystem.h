@@ -75,10 +75,14 @@ private:
     Vector<uint32>				                      FreeSpriteIndicesList;
     Vector<VulkanDrawMessage>                         SpriteDrawMessage;
     UnorderedMap<VramSpriteGuid, Vector<Animation2D>> SpriteAnimationMap;
-    Vector<Animation2D>                               LoadSpriteAnimations(const nlohmann::json& json);
 
+    Vector<Animation2D>                               LoadSpriteAnimations(const nlohmann::json& json);
+    void											  SortSpriteInstancePool();
+    SpriteInstance&									  UpdateSpriteInstance(uint32 index);
+    Vector<SpriteInstance*>							  GetActiveSpriteInstancePointers();
+    uint32											  FindFirstAlphaSpriteIndex();
 public:
-    MemoryPool										  SpriteInstanceMemoryPool;
+    uint32                                            SpriteInstanceMemoryPoolId;
     uint32                                            SpriteMeshId;
     Vector<SpriteVram>                                SpriteVramList;
 
