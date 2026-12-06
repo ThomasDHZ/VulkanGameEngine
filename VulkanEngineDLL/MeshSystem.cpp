@@ -35,12 +35,14 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		MeshAssetDataList.emplace_back(MeshAssetData
 			{
 				.VertexBufferId = bufferSystem.CreateStaticBuffer(vertexData.VertexData, vertexData.VertexDataSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT),
+				.MeshType = meshType,
+				.MeshDrawFlags = meshDrawFlags
 			});
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
 	}
 
-	uint32 objectIndex = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).AllocateObject();
-	MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(objectIndex);
+	uint32 meshPropertiesIndex = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).AllocateObject();
+	MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(meshPropertiesIndex);
 	properties.MaterialIndex = UINT32_MAX;
 	properties.MeshTransform = mat4(1.0f);
 
@@ -48,9 +50,7 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		{
 			.MeshId = meshId,
 			.SharedAssetId = meshHash,
-			.ObjectDataIndex = static_cast<uint32>(objectIndex),
-			.MeshDrawFlags = meshDrawFlags,
-			.Type = meshType,
+			.MeshPropertiesIndex = static_cast<uint32>(meshPropertiesIndex),
 			.Position = vec3(0.0f),
 			.Rotation = vec3(0.0f),
 			.Scale = vec3(1.0f),
@@ -77,6 +77,8 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 				.VertexBufferId = bufferSystem.CreateStaticBuffer(vertexData.VertexData, vertexData.VertexDataSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT),
 				.IndexBufferId = bufferSystem.CreateVulkanBuffer<uint32>(indexList, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, true),
 				.IndexCount = static_cast<uint>(indexList.size()),
+				.MeshType = meshType,
+				.MeshDrawFlags = meshDrawFlags
 			});
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
 	}
@@ -91,9 +93,7 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		{
 			.MeshId = meshId,
 			.SharedAssetId = meshHash,
-			.ObjectDataIndex = static_cast<uint32>(objectIndex),
-			.MeshDrawFlags = meshDrawFlags,
-			.Type = meshType,
+			.MeshPropertiesIndex = static_cast<uint32>(objectIndex),
 			.Position = vec3(0.0f),
 			.Rotation = vec3(0.0f),
 			.Scale = vec3(1.0f),
@@ -314,7 +314,7 @@ void MeshSystem::Update(const float& deltaTime)
 		if (!mesh.IsTransformDirty && !mesh.IsMaterialDirty) continue;
 
 		bool changed = false;
-		MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(mesh.ObjectDataIndex);
+		MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(mesh.MeshPropertiesIndex);
 		if (mesh.IsTransformDirty)
 		{
 			glm::mat4 model(1.0f);
@@ -394,7 +394,8 @@ const Vector<Mesh> MeshSystem::FindMeshByMeshType(MeshTypeEnum meshType)
 	Vector<Mesh> result;
 	for (const auto& mesh : MeshList)
 	{
-		if (mesh.Type == meshType && mesh.MeshId != UINT32_MAX)
+		const MeshAssetData& meshAsset = FindMeshAssetData(mesh.SharedAssetId);
+		if (meshAsset.MeshType == meshType && mesh.MeshId != UINT32_MAX)
 		{
 			result.emplace_back(mesh);
 		}
@@ -422,7 +423,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(const String& meshKey, bool a
 				.VertexCount = meshAsset.VertexCount,
 				.IndexCount = meshAsset.IndexCount,
 				.InstanceCount = 1,
-				.MeshObjectIndex = mesh.ObjectDataIndex,
+				.MeshPropertiesIndex = mesh.MeshPropertiesIndex,
 				.FirstIndex = 0,
 				.StartInstanceIndex = 0,
 				.VertexOffset = 0,
@@ -453,7 +454,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(MeshTypeEnum meshType, bool a
 				.VertexCount = meshAsset.VertexCount,
 				.IndexCount = meshAsset.IndexCount,
 				.InstanceCount = 1,
-				.MeshObjectIndex = mesh.ObjectDataIndex,
+				.MeshPropertiesIndex = mesh.MeshPropertiesIndex,
 				.FirstIndex = 0,
 				.StartInstanceIndex = 0,
 				.VertexOffset = 0,
@@ -485,7 +486,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshI
 			.VertexCount = meshAsset.VertexCount,
 			.IndexCount = meshAsset.IndexCount,
 			.InstanceCount = instanceMemoryPool.ActiveCount(),
-			.MeshObjectIndex = spriteMesh.ObjectDataIndex,
+			.MeshPropertiesIndex = spriteMesh.MeshPropertiesIndex,
 			.FirstIndex = 0,
 			.StartInstanceIndex = 0,
 			.VertexOffset = instanceMemoryPool.MemoryPoolDataStartOffset(),

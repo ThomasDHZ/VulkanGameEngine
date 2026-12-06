@@ -43,28 +43,31 @@ static_assert(sizeof(MeshPropertiesStruct) == 80, "size mismatch");
 
 struct MeshAssetData
 {
-	Vector<uint32> MeshIdUsageList = Vector<uint32>();
-	uint32 VertexBufferId = UINT32_MAX;
-	uint32 IndexBufferId = UINT32_MAX;
-	uint32 VertexCount = UINT32_MAX;
-	uint32 IndexCount = UINT32_MAX;
+	Vector<uint32> MeshIdUsageList				= Vector<uint32>();
+	uint32 VertexBufferId						= UINT32_MAX;
+	uint32 IndexBufferId						= UINT32_MAX;
+	uint32 VertexCount							= UINT32_MAX;
+	uint32 IndexCount							= UINT32_MAX;
+	MeshTypeEnum			 MeshType			= kMesh_Undefined;
+	DrawFlagBits			 MeshDrawFlags		= kDrawFlag_DrawDefault;
+	VertexLayoutEnum		 MeshVertexType		= kVertexLayout_NullVertex;
+	MeshProperitesLayoutEnum MeshPropertiesType = kMeshPropertiesNone;
 };
 
 struct Mesh
 {
-	uint32		 MeshId = UINT32_MAX;
-	uint32		 ParentGameObjectId = UINT32_MAX;
-	uint64		 SharedAssetId = UINT64_MAX;
-	uint32		 ObjectDataIndex = UINT32_MAX;
-	DrawFlagBits MeshDrawFlags = kDrawFlag_DrawDefault;
-	MeshTypeEnum Type = MeshTypeEnum::kMesh_Undefined;
-	vec3		 Position = vec3(0.0f);
-	vec3		 Rotation = vec3(0.0f);
-	vec3		 Scale = vec3(1.0f);
+	uint32		 MeshId				 = UINT32_MAX;
+	uint32		 ParentGameObjectId  = UINT32_MAX;
+	uint64		 SharedAssetId		 = UINT64_MAX;
+	uint32		 VertexBufferIndex	 = UINT32_MAX;
+	uint32		 MeshPropertiesIndex = UINT32_MAX;
+	vec3		 Position			 = vec3(0.0f);
+	vec3		 Rotation			 = vec3(0.0f);
+	vec3		 Scale				 = vec3(1.0f);
 	VkGuid		 MaterialId;
 	int			 MeshLayer;
-	bool		 IsTransformDirty = true;
-	bool		 IsMaterialDirty = true;
+	bool		 IsTransformDirty	 = true;
+	bool		 IsMaterialDirty	 = true;
 };
 
 struct VertexLayout
