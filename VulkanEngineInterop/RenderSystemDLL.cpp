@@ -37,10 +37,13 @@ void RenderSystem_Draw(VkCommandBuffer& commandBuffer, RenderPassNodeDLL* render
             dstDrawList.reserve(drawCount);
             for (size_t y = 0; y < drawCount; ++y)
             {
+                VulkanPipelinePackage pipelinePackage = renderSystem.FindPipelinePackage(drawArray[y].PipelinePackageGuid);
+                const VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
                 dstDrawList.emplace_back(VulkanDrawMessage
                     {
                         .RenderPassGuid = drawArray[y].RenderPassGuid,
                         .PipelinePackageGuid = drawArray[y].PipelinePackageGuid,
+                        .PrimitiveTopology = pipeline.PrimitiveTopology(),
                         .PushConstant = drawArray[y].PushConstant ? std::optional<String>(drawArray[y].PushConstant) : std::nullopt,
                         .PushConstantUpdateRules = Vector<PushConstantUpdateRule>(drawArray[y].PushConstantUpdateRules, drawArray[y].PushConstantUpdateRules + drawArray[y].PushConstantUpdateRulesCount),
                         .DrawMeshList = Vector<MeshDrawMessage>(drawArray[y].DrawMeshList, drawArray[y].DrawMeshList + drawArray[y].DrawMeshListCount),

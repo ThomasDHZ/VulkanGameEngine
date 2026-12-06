@@ -17,6 +17,7 @@ struct VulkanDrawMessage
 {
     VkGuid                            RenderPassGuid;
     VkGuid                            PipelinePackageGuid;
+    VkPrimitiveTopology               PrimitiveTopology;
     std::optional<String>             PushConstant;
     Vector<PushConstantUpdateRule>    PushConstantUpdateRules;
     Vector<MeshDrawMessage>           DrawMeshList;

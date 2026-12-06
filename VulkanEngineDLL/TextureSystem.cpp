@@ -365,10 +365,13 @@ void TextureSystem::GenerateTexture(VkGuid& renderPassId, Vector<PushConstantUpd
 	}
 
 	Vector<VulkanDrawMessage> subPassDrawList;
+	VulkanPipelinePackage pipelinePackage = renderSystem.FindPipelinePackage(subPass.PipelinePackageId);
+	const VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
 	subPassDrawList.emplace_back(VulkanDrawMessage
 		{
 			.RenderPassGuid = renderPass.RenderPassId(),
 			.PipelinePackageGuid = subPass.PipelinePackageId,
+			.PrimitiveTopology = pipeline.PrimitiveTopology(),
 			.PushConstant = subPass.ShaderPushConstant,
 			.PushConstantUpdateRules = pushConstantUpdates == nullptr ? subPass.PushConstantUpdates : *pushConstantUpdates,
 			.RenderPassInputs = subPass.InputTextureList,

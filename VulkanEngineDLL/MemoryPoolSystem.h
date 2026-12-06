@@ -141,24 +141,24 @@ public:
 	VulkanBoundDescriptorSet			DescripterPool;
 
 	template<typename T>
-	uint AddMemoryPool(Vector<T>& objectList, uint32 initialCapacity, bool compactMemoryPool)
+	uint32 AddMemoryPool(Vector<T>& objectList, uint32 initialCapacity, bool compactMemoryPool)
 	{
-		return AddMemoryPool(objectList.data(), sizeof(T), objectList.size(), compactMemoryPool);
+		return AddMemoryPool(objectList.data(), objectList.size(), sizeof(T), compactMemoryPool);
 	}
 
 	template<typename T>
 	uint AddMemoryPool(Vector<T>& objectList, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool)
 	{
-		return AddMemoryPool(objectList.data(), sizeof(T), objectList.size(), memoryPoolGpuHeaderSize, compactMemoryPool);
+		return AddMemoryPool(objectList.data(), objectList.size(), sizeof(T), memoryPoolGpuHeaderSize, compactMemoryPool);
 	}
 
 	void								 StartUp();
 	void								 UpdateMemoryPool();
 	SceneDataBuffer&					 UpdateSceneDataBuffer();
-	//uint								 AddMemoryPool(uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool);
-	//uint								 AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool);
-	//uint								 AddMemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
-	//uint								 AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
+	uint								 AddMemoryPool(uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool);
+	uint								 AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool);
+	uint								 AddMemoryPool(uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
+	uint								 AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool);
 	MemoryPool&							 FindMemoryPool(uint32 memoryPoolId);
 	const Vector<VkDescriptorBufferInfo> GetSceneDataBufferDescriptor() const;
 	const Vector<VkDescriptorImageInfo>	 GetSubPassInputTextureDescriptor(VkGuid& renderPassId) const;

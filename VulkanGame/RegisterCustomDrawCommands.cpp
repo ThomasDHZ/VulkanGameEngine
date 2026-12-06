@@ -47,7 +47,7 @@ void RegisterCustomDrawCommands()
                 vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
                 vkCmdSetScissor(commandBuffer, 0, 1, &rect2D);
                 renderSystem.BindPushConstants(commandBuffer, message, meshDrawIndex, mip, mipCount, x);
-                renderPass.DrawMesh(commandBuffer, drawMeshMessage);
+                renderPass.DrawMesh(commandBuffer, message.PrimitiveTopology, drawMeshMessage);
                 light.DirtyFlag = false;
                 x++;
             }

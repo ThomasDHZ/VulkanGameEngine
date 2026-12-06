@@ -386,7 +386,7 @@ void RenderSystem::Draw(VkCommandBuffer& commandBuffer, Vector<RenderPassNode>& 
                         {
                             BindPushConstants(commandBuffer, renderPassLayer, x, mip, mipCount, 0);
                             if (renderPassLayer.UseCustomDrawCommand) customDrawCommandRegistry.ApplyCustomDrawCommand(renderPassLayer.CustomDrawCommand.value(), commandBuffer, renderPassLayer.DrawMeshList[x], renderPassLayer.CustomDrawCommandContext, renderPassLayer, x, mip, mipCount);
-                            else renderPass.DrawMesh(commandBuffer, renderPassLayer.DrawMeshList[x]);
+                            else renderPass.DrawMesh(commandBuffer, renderPassLayer.PrimitiveTopology, renderPassLayer.DrawMeshList[x]);
                         }
                     }
                     if (renderPassLayer.PostDrawCmd) renderPassLayer.PostDrawCmd(commandBuffer, renderPassLayer);

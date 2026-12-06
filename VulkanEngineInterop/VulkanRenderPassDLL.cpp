@@ -38,9 +38,9 @@ void VulkanRenderPass_BindRenderPassPipeline(VulkanRenderPass* renderPass, VkCom
     else throw std::runtime_error(String(__func__) + ": RenderPass pointer is null");
 }
 
-void VulkanRenderPass_DrawMesh(VulkanRenderPass* renderPass, VkCommandBuffer commandBuffer, MeshDrawMessage& mesh)
+void VulkanRenderPass_DrawMesh(VulkanRenderPass* renderPass, VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology, MeshDrawMessage& mesh)
 {
-    if (renderPass) renderPass->DrawMesh(commandBuffer, mesh);
+    if (renderPass) renderPass->DrawMesh(commandBuffer, primitiveTopology, mesh);
     else throw std::runtime_error(String(__func__) + ": RenderPass pointer is null");
 }
 

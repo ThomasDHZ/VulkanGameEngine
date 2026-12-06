@@ -38,10 +38,13 @@ Vector<RenderPassNode> IblRenderSystem::CreateDrawCommands(VkCommandBuffer& comm
                 }
 
                 Vector<MeshDrawMessage> meshList;
+                VulkanPipelinePackage pipelinePackage = renderSystem.FindPipelinePackage(subPass.PipelinePackageId);
+                const VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
                 vulkanSubPassMessageList.emplace_back(VulkanDrawMessage
                     {
                         .RenderPassGuid = renderPassGuid,
                         .PipelinePackageGuid = subPass.PipelinePackageId,
+                        .PrimitiveTopology = pipeline.PrimitiveTopology(),
                         .PushConstant = subPass.ShaderPushConstant,
                         .DrawMeshList = MeshTypeEnum::kMesh_StaticMesh && renderPass.RenderAsCubemap() ? meshSystem.DrawMesh("__SkyBoxMesh__", false) : meshSystem.DrawMesh(subPass.MeshType, false),
                         .RenderPassInputs = subPass.InputTextureList,

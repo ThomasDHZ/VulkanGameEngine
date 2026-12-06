@@ -87,7 +87,6 @@ private:
     LevelSystem(LevelSystem&&) = delete;
     LevelSystem& operator=(LevelSystem&&) = delete;
 
-    Vector<VkGuid>                             RenderPassDrawList;
     bool                                       WireframeModeFlag = false;
     bool                                       UseIblLighting    = true;
 
@@ -101,6 +100,7 @@ private:
     void                                       LoadSkyBoxMesh();
 
 public:
+    Vector<VkGuid>                             RenderPassDrawList;
     VkGuid                                     PresentingAttachmentTextureId;
     LevelLayout                                levelLayout;
     Vector<LevelLayer>                         LevelLayerList;

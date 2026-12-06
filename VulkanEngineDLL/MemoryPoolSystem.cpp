@@ -19,7 +19,7 @@ void MemoryPoolSystem::StartUp()
     MemoryPoolMap[materialSystem.MaterialMemoryPoolId]      = MemoryPool(sizeof(GPUMaterial)            , MaterialInitialCapacity,         sizeof(GpuMemoryPoolHeader), false);
     MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId] = MemoryPool(sizeof(DirectionalLight)       , DirectionalLightInitialCapacity, sizeof(GpuMemoryPoolHeader), false);
     MemoryPoolMap[lightSystem.PointLightMemoryPoolId]       = MemoryPool(sizeof(PointLight)             , PointLightInitialCapacity,       sizeof(GpuMemoryPoolHeader), false);
-    MemoryPoolMap[spriteSystem.SpriteInstanceMemoryPoolId]  = MemoryPool(nullptr, sizeof(SpriteInstance),  0, 512u, true);
+    MemoryPoolMap[spriteSystem.SpriteInstanceMemoryPoolId]  = MemoryPool(nullptr, 0, sizeof(SpriteInstance),  512u, true);
 
     SceneDataBuffer sceneData = {};
     SceneDataBufferIndex = bufferSystem.CreateDynamicBuffer(&sceneData, sizeof(SceneDataBuffer), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
@@ -114,10 +114,10 @@ uint MemoryPoolSystem::AddMemoryPool(uint32 objectSize, uint32 initialCapacity, 
     return memoryPoolId;
 }
 
-uint MemoryPoolSystem::AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, bool compactMemoryPool)
+uint MemoryPoolSystem::AddMemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, bool compactMemoryPool)
 {
     uint32 memoryPoolId = GetNextMemoryPoolId();
-    MemoryPoolMap[memoryPoolId] = MemoryPool(initialData, objectSize, objectCount, initialCapacity, compactMemoryPool);
+    MemoryPoolMap[memoryPoolId] = MemoryPool(initialData, objectCount, objectSize, initialCapacity, compactMemoryPool);
     return memoryPoolId;
 }
 
@@ -128,10 +128,10 @@ uint MemoryPoolSystem::AddMemoryPool(uint32 objectSize, uint32 initialCapacity, 
     return memoryPoolId;
 }
 
-uint MemoryPoolSystem::AddMemoryPool(void* initialData, uint32 objectSize, uint32 objectCount, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool)
+uint MemoryPoolSystem::AddMemoryPool(void* initialData, uint32 objectCount, uint32 objectSize, uint32 initialCapacity, uint32 memoryPoolGpuHeaderSize, bool compactMemoryPool)
 {
     uint32 memoryPoolId = GetNextMemoryPoolId();
-    MemoryPoolMap[memoryPoolId] = MemoryPool(initialData, objectSize, objectCount, initialCapacity, memoryPoolGpuHeaderSize, compactMemoryPool);
+    MemoryPoolMap[memoryPoolId] = MemoryPool(initialData, objectCount, objectSize, initialCapacity, memoryPoolGpuHeaderSize, compactMemoryPool);
     return memoryPoolId;
 }
 

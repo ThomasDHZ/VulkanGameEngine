@@ -11,7 +11,7 @@ extern "C" {
 	DLL_EXPORT void                                VulkanRenderPass_NextSubpass(VulkanRenderPass* renderPass, VkCommandBuffer& commandBuffer);
 	DLL_EXPORT void                                VulkanRenderPass_BindViewPort(VulkanRenderPass* renderPass, VkCommandBuffer& commandBuffer, uint drawMipLevel = 0);
 	DLL_EXPORT void                                VulkanRenderPass_BindRenderPassPipeline(VulkanRenderPass* renderPass, VkCommandBuffer& commandBuffer, const VulkanPipeline& pipeline, uint32 firstSet);
-	DLL_EXPORT void                                VulkanRenderPass_DrawMesh(VulkanRenderPass* renderPass, VkCommandBuffer cmd, MeshDrawMessage& mesh);
+	DLL_EXPORT void                                VulkanRenderPass_DrawMesh(VulkanRenderPass* renderPass, VkCommandBuffer cmd, VkPrimitiveTopology primitiveTopology, MeshDrawMessage& mesh);
 	DLL_EXPORT void                                VulkanRenderPass_EndRenderPass(VulkanRenderPass* renderPass, VkCommandBuffer& commandBuffer);
 	DLL_EXPORT void                                VulkanRenderPass_Destroy(VulkanRenderPass* renderPass);
 

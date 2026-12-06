@@ -236,6 +236,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ToolPipelines", "ToolPipeli
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameScriptLibraryDLL", "GameScriptLibraryDLL\GameScriptLibraryDLL.csproj", "{27B62C4A-F1F6-4546-BC4F-C8AE19A27754}"
+	ProjectSection(ProjectDependencies) = postProject
+		{4E6ECA4C-4490-4C21-A892-534579A1F906} = {4E6ECA4C-4490-4C21-A892-534579A1F906}
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "LuaScripts", "LuaScripts", "{27191F18-BAB4-4CE3-A96C-C56AE5D0C63A}"
 	ProjectSection(SolutionItems) = preProject
