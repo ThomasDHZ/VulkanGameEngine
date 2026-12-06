@@ -159,6 +159,7 @@ Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandB
     for (auto& renderPassGuid : RenderPassDrawList)
     {
         const VulkanRenderPass& renderPass = renderSystem.FindRenderPass(renderPassGuid);
+
         uint32 maxMipLevelCount = 1;
         Vector<Vector<VulkanDrawMessage>> vulkanDrawMessageList;
         for (auto& renderPassList : renderPass.SubPassList())
@@ -173,6 +174,10 @@ Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandB
                 }
 
                 Vector<MeshDrawMessage> meshList;
+            //    if (UseIblLighting && renderPass.RenderAsCubemap())             meshList = meshSystem.DrawMesh("__SkyBoxMesh__", false);
+                if (subPass.MeshType == MeshTypeEnum::kMesh_StaticMesh)    meshList = meshSystem.DrawMesh(subPass.MeshType, subPass.AlphaRenderPass);
+                else if (subPass.MeshType == MeshTypeEnum::kMesh_InstanceMesh)  meshList = meshSystem.DrawInstancedMesh(spriteSystem.SpriteMeshId, instanceMemoryPoolId, subPass.AlphaRenderPass);
+
                 VulkanPipelinePackage pipelinePackage = renderSystem.FindPipelinePackage(subPass.PipelinePackageId);
                 const VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
                 vulkanSubPassMessageList.emplace_back(VulkanDrawMessage
@@ -182,7 +187,7 @@ Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandB
                         .PrimitiveTopology = pipeline.PrimitiveTopology(),
                         .PushConstant = subPass.ShaderPushConstant,
                         .PushConstantUpdateRules = subPass.PushConstantUpdates,
-                        .DrawMeshList = subPass.MeshType != MeshTypeEnum::kMesh_InstanceMesh ? meshSystem.DrawMesh(subPass.MeshType, subPass.AlphaRenderPass) : meshSystem.DrawInstancedMesh(spriteSystem.SpriteMeshId,  instanceMemoryPoolId, subPass.AlphaRenderPass),
+                        .DrawMeshList = meshList,
                         .RenderPassInputs = subPass.InputTextureList,
                         .RenderPassOutputs = subPass.OutputTextureList,
                         .CustomDrawCommand = subPass.CustomDrawCommand,
@@ -208,7 +213,7 @@ LevelLayer LevelSystem::LoadLevelInfo(VkGuid& levelId, const LevelTileSet& tileS
 {
     Vector<Tile> tileMap;
     Vector<uint32> indexList;
-    Vector<Vertex2DLayout> vertexList;
+    Vector<Vertex2d> vertexList;
     Vector<Tile> tileSetList = Vector<Tile>(tileSet.LevelTileListPtr, tileSet.LevelTileListPtr + tileSet.LevelTileCount);
     Vector<uint> tileIdMapList = Vector<uint>(tileIdMap, tileIdMap + tileIdMapCount);
 
@@ -227,10 +232,10 @@ LevelLayer LevelSystem::LoadLevelInfo(VkGuid& levelId, const LevelTileSet& tileS
 
             const uint VertexCount = vertexList.size();
             const vec2 TilePixelSize = tileSet.TilePixelSize * tileSet.TileScale;
-            const Vertex2DLayout BottomLeftVertex =  { {  x * TilePixelSize.x,                     y * TilePixelSize.y },                    { LeftSideUV, BottomSideUV } };
-            const Vertex2DLayout BottomRightVertex = { { (x * TilePixelSize.x) + TilePixelSize.x,  y * TilePixelSize.y },                    { RightSideUV, BottomSideUV } };
-            const Vertex2DLayout TopRightVertex =    { { (x * TilePixelSize.x) + TilePixelSize.x, (y * TilePixelSize.y) + TilePixelSize.y }, { RightSideUV, TopSideUV } };
-            const Vertex2DLayout TopLeftVertex =     { {  x * TilePixelSize.x,                    (y * TilePixelSize.y) + TilePixelSize.y }, { LeftSideUV, TopSideUV } };
+            const Vertex2d BottomLeftVertex =  { {  x * TilePixelSize.x,                     y * TilePixelSize.y },                    { LeftSideUV, BottomSideUV } };
+            const Vertex2d BottomRightVertex = { { (x * TilePixelSize.x) + TilePixelSize.x,  y * TilePixelSize.y },                    { RightSideUV, BottomSideUV } };
+            const Vertex2d TopRightVertex =    { { (x * TilePixelSize.x) + TilePixelSize.x, (y * TilePixelSize.y) + TilePixelSize.y }, { RightSideUV, TopSideUV } };
+            const Vertex2d TopLeftVertex =     { {  x * TilePixelSize.x,                    (y * TilePixelSize.y) + TilePixelSize.y }, { LeftSideUV, TopSideUV } };
 
             vertexList.emplace_back(BottomLeftVertex);
             vertexList.emplace_back(BottomRightVertex);
@@ -321,7 +326,7 @@ void LevelSystem::LoadLevelMesh(VkGuid& tileSetId)
 
         VertexLayout vertexData =
         {
-            .VertexDataSize = LevelLayerList[x].VertexList.size() * sizeof(Vertex2DLayout),
+            .VertexDataSize = LevelLayerList[x].VertexList.size() * sizeof(Vertex2d),
             .VertexData = LevelLayerList[x].VertexList.data()
         };
         meshSystem.CreateMesh("__LevelMesh__" + std::to_string(x), MeshTypeEnum::kMesh_StaticMesh, vertexData, LevelLayerList[x].IndexList, x, DrawFlagBits::kDrawFlag_DrawMesh, LevelLayerList[x].MaterialId);
@@ -330,7 +335,7 @@ void LevelSystem::LoadLevelMesh(VkGuid& tileSetId)
 
 void LevelSystem::LoadSkyBoxMesh()
 {
-    Vector<SkyboxVertexLayout> skyBoxVertices =
+    Vector<SkyboxVertex> skyBoxVertices =
     {
         {{-1.0f, -1.0f, -1.0f}},
         {{ 1.0f, -1.0f, -1.0f}},
@@ -354,7 +359,7 @@ void LevelSystem::LoadSkyBoxMesh()
 
     VertexLayout vertexData =
     {
-        .VertexDataSize = skyBoxVertices.size() * sizeof(SkyboxVertexLayout),
+        .VertexDataSize = skyBoxVertices.size() * sizeof(SkyboxVertex),
         .VertexData = skyBoxVertices.data()
     };
 

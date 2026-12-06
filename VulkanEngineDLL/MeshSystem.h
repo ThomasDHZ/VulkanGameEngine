@@ -7,6 +7,7 @@
 #include <xxhash.h>
 #include <entt/entt.hpp>
 #include <VulkanMesh.h>
+#include "Vertex.h"
 
 enum VertexLayoutEnum
 {
@@ -15,90 +16,15 @@ enum VertexLayoutEnum
 	kVertexLayout_SpriteInstanceVertex,
 	kVertexLayout_SkyBoxVertex,
 	kVertexLayout_LineVertex,
+	kVertexLayout_PointVertex,
 	kVertexLayout_Undefined
 };
 
-struct NullVertexLayout
+enum MeshProperitesLayoutEnum
 {
-};
-
-struct Vertex2DLayout
-{
-	vec2 Position = vec2(0.0f);
-	vec2 UV = vec2(0.0f);
-
-	Vertex2DLayout()
-	{
-		Position = vec2(0.0f);
-		UV = vec2(0.0f);
-	}
-	Vertex2DLayout(vec2 position, vec2 uv)
-	{
-		Position = position;
-		UV = uv;
-	}
-};
-
-struct TextVertex2DLayout
-{
-	vec2 Position = vec2(0.0f);
-	vec2 UV = vec2(0.0f);
-	vec3 Color = vec3(1.0f);
-
-	TextVertex2DLayout()
-	{
-		Position = vec2(0.0f);
-		UV = vec2(0.0f);
-		Color = vec3(1.0f);
-	}
-
-	TextVertex2DLayout(vec2 position, vec2 uv, vec3 color)
-	{
-		Position = position;
-		UV = uv;
-		Color = color;
-	}
-};
-
-struct LineVertex2DLayout
-{
-	vec2 Position = vec2(0.0f);
-	vec4 Color = vec4(0.0f);
-
-	LineVertex2DLayout()
-	{
-		Position = vec2(0.0f);
-		Color = vec4(0.0f, 0.0f, 0.0f, 1.0f);
-	}
-	
-	LineVertex2DLayout(vec2 position, vec4 color)
-	{
-		Position = position;
-		Color = color;
-	}
-};
-
-struct LineVertex3DLayout
-{
-	vec3 Position = vec3(0.0f);
-	vec4 Color = vec4(0.0f);
-
-	LineVertex3DLayout()
-	{
-		Position = vec3(0.0f);
-		Color = vec4(0.0f, 0.0f, 0.0f, 1.0f);
-	}
-
-	LineVertex3DLayout(vec3 position, vec4 color)
-	{
-		Position = position;
-		Color = color;
-	}
-};
-
-struct SkyboxVertexLayout
-{
-	vec3 Position = glm::vec3(0.0f);
+	kMeshPropertiesNone,
+	kMeshPropertiesDefault,
+	kMeshPropertiesPoint
 };
 
 struct alignas(4) MeshBufferHeader

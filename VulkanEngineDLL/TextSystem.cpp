@@ -28,7 +28,7 @@ void TextSystem::SetFont(String font)
 
 void TextSystem::RenderText(String& text, vec2 textPosition, float scale, vec3 color)
 {
-    Vector<TextVertex2DLayout> textVertexList;
+    Vector<TextVertex2d> textVertexList;
     textVertexList.reserve(text.size() * 4);
 
     Vector<uint32> indexList;
@@ -45,10 +45,10 @@ void TextSystem::RenderText(String& text, vec2 textPosition, float scale, vec3 c
         float width = glyph.Size.x * scale;
         float height = glyph.Size.y * scale;
 
-        textVertexList.emplace_back(TextVertex2DLayout{ vec2(xPos,         yPos + height), vec2(glyph.UVMin.x, glyph.UVMin.y), color });
-        textVertexList.emplace_back(TextVertex2DLayout{ vec2(xPos,         yPos         ), vec2(glyph.UVMin.x, glyph.UVMax.x), color });
-        textVertexList.emplace_back(TextVertex2DLayout{ vec2(xPos + width, yPos         ), vec2(glyph.UVMax.x, glyph.UVMax.x), color });
-        textVertexList.emplace_back(TextVertex2DLayout{ vec2(xPos + width, yPos + height), vec2(glyph.UVMax.x, glyph.UVMin.y), color });
+        textVertexList.emplace_back(TextVertex2d{ vec2(xPos,         yPos + height), vec2(glyph.UVMin.x, glyph.UVMin.y), color });
+        textVertexList.emplace_back(TextVertex2d{ vec2(xPos,         yPos         ), vec2(glyph.UVMin.x, glyph.UVMax.x), color });
+        textVertexList.emplace_back(TextVertex2d{ vec2(xPos + width, yPos         ), vec2(glyph.UVMax.x, glyph.UVMax.x), color });
+        textVertexList.emplace_back(TextVertex2d{ vec2(xPos + width, yPos + height), vec2(glyph.UVMax.x, glyph.UVMin.y), color });
 
         indexList.emplace_back(textVertexList.size() + 0);
         indexList.emplace_back(textVertexList.size() + 1);
@@ -61,7 +61,7 @@ void TextSystem::RenderText(String& text, vec2 textPosition, float scale, vec3 c
     }
     VertexLayout vertexData =
     {
-        .VertexDataSize = textVertexList.size() * sizeof(TextVertex2DLayout),
+        .VertexDataSize = textVertexList.size() * sizeof(TextVertex2d),
         .VertexData = textVertexList.data()
     };
 

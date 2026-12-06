@@ -106,12 +106,12 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 uint MeshSystem::CreateSpriteMesh()
 {
 
-	Vector<Vertex2DLayout> spriteVertexList =
+	Vector<Vertex2d> spriteVertexList =
 	{
-		Vertex2DLayout(vec2(0.0f, 1.0f), vec2(0.0f, 0.0f)),
-		Vertex2DLayout(vec2(1.0f, 1.0f), vec2(1.0f, 0.0f)),
-		Vertex2DLayout(vec2(1.0f, 0.0f), vec2(1.0f, 1.0f)),
-		Vertex2DLayout(vec2(0.0f, 0.0f), vec2(0.0f, 1.0f))
+		Vertex2d(vec2(0.0f, 1.0f), vec2(0.0f, 0.0f)),
+		Vertex2d(vec2(1.0f, 1.0f), vec2(1.0f, 0.0f)),
+		Vertex2d(vec2(1.0f, 0.0f), vec2(1.0f, 1.0f)),
+		Vertex2d(vec2(0.0f, 0.0f), vec2(0.0f, 1.0f))
 	};
 
 	Vector<uint32> spriteIndexList =
@@ -122,7 +122,7 @@ uint MeshSystem::CreateSpriteMesh()
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(Vertex2DLayout) * spriteVertexList.size(),
+		.VertexDataSize = sizeof(Vertex2d) * spriteVertexList.size(),
 		.VertexData = spriteVertexList.data(),
 	};
 
@@ -131,7 +131,7 @@ uint MeshSystem::CreateSpriteMesh()
 
 uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec3& color)
 {
-	Vector<LineVertex2DLayout> lineVertexList =
+	Vector<LineVertex2d> lineVertexList =
 	{
 		{startPoint, vec4(color.x, color.y, color.z, 1.0f)},
 		{endPoint  , vec4(color.x, color.y, color.z, 1.0f)}
@@ -144,7 +144,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -153,7 +153,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec4& color)
 {
-	Vector<LineVertex2DLayout> lineVertexList =
+	Vector<LineVertex2d> lineVertexList =
 	{
 		{startPoint, color},
 		{endPoint  , color}
@@ -166,7 +166,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -175,7 +175,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec3& startColor, const vec3& endColor)
 {
-	Vector<LineVertex2DLayout> lineVertexList =
+	Vector<LineVertex2d> lineVertexList =
 	{
 		{startPoint, vec4(startColor.x, startColor.y, startColor.z, 1.0f)},
 		{endPoint  , vec4(endColor.x, endColor.y, endColor.z, 1.0f)}
@@ -188,7 +188,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -197,7 +197,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec4& startColor, const vec4& endColor)
 {
-	Vector<LineVertex2DLayout> lineVertexList =
+	Vector<LineVertex2d> lineVertexList =
 	{
 		{startPoint, startColor},
 		{endPoint  , endColor}
@@ -210,7 +210,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -219,7 +219,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec3& color)
 {
-	Vector<LineVertex3DLayout> lineVertexList =
+	Vector<LineVertex3d> lineVertexList =
 	{
 		{startPoint, vec4(color.x, color.y, color.z, 1.0f)},
 		{endPoint  , vec4(color.x, color.y, color.z, 1.0f)}
@@ -232,7 +232,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -241,7 +241,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec4& color)
 {
-	Vector<LineVertex3DLayout> lineVertexList =
+	Vector<LineVertex3d> lineVertexList =
 	{
 		{startPoint, color},
 		{endPoint  , color}
@@ -254,7 +254,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -263,7 +263,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec3& startColor, const vec3& endColor)
 {
-	Vector<LineVertex3DLayout> lineVertexList =
+	Vector<LineVertex3d> lineVertexList =
 	{
 		{startPoint, vec4(startColor.x, startColor.y, startColor.z, 1.0f)},
 		{endPoint  , vec4(endColor.x, endColor.y, endColor.z, 1.0f)}
@@ -276,7 +276,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -285,7 +285,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec4& startColor, const vec4& endColor)
 {
-	Vector<LineVertex3DLayout> lineVertexList =
+	Vector<LineVertex3d> lineVertexList =
 	{
 		{startPoint, startColor},
 		{endPoint  , endColor}
@@ -298,7 +298,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3DLayout) * lineVertexList.size(),
+		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
 		.VertexData = lineVertexList.data(),
 	};
 

@@ -51,7 +51,7 @@ struct LevelLayer
     ivec2				     LevelBounds;
     Vector<uint>             TileIdMap;
     Vector<Tile>             TileMap;
-    Vector<Vertex2DLayout>   VertexList;
+    Vector<Vertex2d>         VertexList;
     Vector<uint32>           IndexList;
 };
 
