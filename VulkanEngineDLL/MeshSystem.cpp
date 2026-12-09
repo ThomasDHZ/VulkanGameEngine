@@ -93,7 +93,7 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		MeshAssetDataList.emplace_back(MeshAssetData
 			{
 				.VertexBufferId = MeshVertexBufferLookup[vertexData.VertexLayoutType],
-				.IndexBufferId = bufferSystem.CreateVulkanBuffer<uint32>(indexList, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, true),
+				.IndexBufferId = IndexBufferMemoryPoolId,
 				.VertexCount = (uint32)vertexData.VertexCount,
 				.IndexCount = static_cast<uint>(indexList.size()),
 				.SizeofVertex = vertexData.SizeOfVertex,
@@ -123,35 +123,6 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 			.MaterialId = materialId,
 			.MeshLayer = meshLayer
 		});
-	if (MeshList.back().VertexMemoryPoolIndex == 7168)
-	{
-		void* ptr = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[vertexData.VertexLayoutType]).m_mappedMemoryPoolBufferPtr;
-		float* f = static_cast<float*>(ptr) + (7168 * (vertexData.SizeOfVertex / 4));
-		int a = 234;
-	}
-
-	uint32 start = MeshList.back().IndiceMemoryPoolIndex;
-	// immediately read back
-	uint32* p = static_cast<uint32*>(memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).m_mappedMemoryPoolBufferPtr)
-		+ memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).SizeOfHeader() / 4   // if any header
-		+ start;
-	for (int i = 0; i < 8; ++i)
-		printf("%u ", p[i]);   // should print 0 1 2 3 … or whatever is in indexList
-	printf("\n");
-
-	printf("Allocated index block at %u  (count %zu)\n",
-		MeshList.back().IndiceMemoryPoolIndex,
-		indexList.size());
-
-	const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(MeshList.back().SharedAssetId);
-	printf("Drawing mesh %u  IndiceMemoryPoolIndex=%u  IndexCount=%u\n",
-		MeshList.back().MeshId,
-		MeshList.back().IndiceMemoryPoolIndex,
-		meshAsset.IndexCount);
-
-	VkBuffer poolBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId)
-		.MemoryPoolBufferData().Buffer();
-	printf("Index pool VkBuffer = %p\n", (void*)poolBuffer);
 	return meshId;
 }
 
@@ -497,7 +468,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(const String& meshKey, bool a
 				.SizeofVertex = meshAsset.SizeofVertex,
 				.FirstIndex = 0,
 				.StartInstanceIndex = 0,
-				.VertexOffset = 0,
+				.VertexOffset = mesh.VertexMemoryPoolIndex,
 				.IndiceOffset = 0,
 				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
 				.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
@@ -530,7 +501,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(MeshTypeEnum meshType, bool a
 				.SizeofVertex = meshAsset.SizeofVertex,
 				.FirstIndex = 0,
 				.StartInstanceIndex = 0,
-				.VertexOffset = 0,
+				.VertexOffset = mesh.VertexMemoryPoolIndex,
 				.IndiceOffset = 0,
 				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
 					.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
