@@ -61,8 +61,10 @@ void TextSystem::RenderText(String& text, vec2 textPosition, float scale, vec3 c
     }
     VertexLayout vertexData =
     {
-        .VertexDataSize = textVertexList.size() * sizeof(TextVertex2d),
-        .VertexData = textVertexList.data()
+         .VertexLayoutType = kVertexLayout_TextVertex,
+        .VertexCount = textVertexList.size(),
+        .SizeOfVertex = sizeof(TextVertex2d),
+        .VertexData = textVertexList.data(),
     };
 
     meshSystem.CreateMesh("__Text__", MeshTypeEnum::kMesh_StaticMesh, vertexData, 0, DrawFlagBits::kDrawFlag_DrawMesh);

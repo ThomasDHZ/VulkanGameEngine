@@ -15,8 +15,10 @@ enum VertexLayoutEnum
 	kVertexLayout_Vertex2D,
 	kVertexLayout_SpriteInstanceVertex,
 	kVertexLayout_SkyBoxVertex,
-	kVertexLayout_LineVertex,
+	kVertexLayout_Line2DVertex,
+	kVertexLayout_Line3DVertex,
 	kVertexLayout_PointVertex,
+	kVertexLayout_TextVertex,
 	kVertexLayout_Undefined
 };
 
@@ -43,36 +45,41 @@ static_assert(sizeof(MeshPropertiesStruct) == 80, "size mismatch");
 
 struct MeshAssetData
 {
-	Vector<uint32> MeshIdUsageList				= Vector<uint32>();
-	uint32 VertexBufferId						= UINT32_MAX;
-	uint32 IndexBufferId						= UINT32_MAX;
-	uint32 VertexCount							= UINT32_MAX;
-	uint32 IndexCount							= UINT32_MAX;
-	MeshTypeEnum			 MeshType			= kMesh_Undefined;
-	DrawFlagBits			 MeshDrawFlags		= kDrawFlag_DrawDefault;
-	VertexLayoutEnum		 MeshVertexType		= kVertexLayout_NullVertex;
-	MeshProperitesLayoutEnum MeshPropertiesType = kMeshPropertiesNone;
+	Vector<uint32>			 MeshIdUsageList		= Vector<uint32>();
+	uint32					 VertexBufferId			= UINT32_MAX;
+	uint32					 IndexBufferId			= UINT32_MAX;
+	uint32					 MeshProperitesBufferId = UINT32_MAX;
+	uint32					 VertexCount			= UINT32_MAX;
+	uint32					 IndexCount				= UINT32_MAX;
+	uint32					 SizeofVertex			= UINT32_MAX;
+	MeshTypeEnum			 MeshType				= kMesh_Undefined;
+	DrawFlagBits			 MeshDrawFlags			= kDrawFlag_DrawDefault;
+	VertexLayoutEnum		 MeshVertexType			= kVertexLayout_NullVertex;
+	MeshProperitesLayoutEnum MeshPropertiesType		= kMeshPropertiesNone;
 };
 
 struct Mesh
 {
-	uint32		 MeshId				 = UINT32_MAX;
-	uint32		 ParentGameObjectId  = UINT32_MAX;
-	uint64		 SharedAssetId		 = UINT64_MAX;
-	uint32		 VertexBufferIndex	 = UINT32_MAX;
-	uint32		 MeshPropertiesIndex = UINT32_MAX;
-	vec3		 Position			 = vec3(0.0f);
-	vec3		 Rotation			 = vec3(0.0f);
-	vec3		 Scale				 = vec3(1.0f);
+	uint32		 MeshId				   = UINT32_MAX;
+	uint32		 ParentGameObjectId    = UINT32_MAX;
+	uint64		 SharedAssetId		   = UINT64_MAX;
+	uint32		 VertexMemoryPoolIndex = UINT32_MAX;
+	uint32		 IndiceMemoryPoolIndex = UINT32_MAX;
+	uint32		 MeshPropertiesIndex   = UINT32_MAX;
+	vec3		 Position			   = vec3(0.0f);
+	vec3		 Rotation			   = vec3(0.0f);
+	vec3		 Scale				   = vec3(1.0f);
 	VkGuid		 MaterialId;
 	int			 MeshLayer;
-	bool		 IsTransformDirty	 = true;
-	bool		 IsMaterialDirty	 = true;
+	bool		 IsTransformDirty	   = true;
+	bool		 IsMaterialDirty	   = true;
 };
 
 struct VertexLayout
 {
-	uint64 VertexDataSize = UINT64_MAX;
+	VertexLayoutEnum VertexLayoutType = kVertexLayout_NullVertex;
+	size_t VertexCount;
+	uint32 SizeOfVertex;
 	void* VertexData = nullptr;
 };
 
@@ -89,39 +96,53 @@ private:
 	MeshSystem(MeshSystem&&) = delete;
 	MeshSystem& operator=(MeshSystem&&) = delete;
 
-	Vector<uint32> FreeMeshIds;	
-	UnorderedMap<uint64, uint32> MeshAssetLookup;
-	Vector<MeshAssetData> MeshAssetDataList;
-	uint32 GetNextMeshId();
-	uint64 HashAssetKey(std::string_view key);
+	static constexpr size_t							Vertex2dCapacity = 16384u;
+	static constexpr size_t							SpriteInstanceCapacity = 2048u;
+	static constexpr size_t							SkyboxCapacity = 32u;
+	static constexpr size_t							Line2dCapacity = 16u;
+	static constexpr size_t							Line3dCapacity = 16u;
+	static constexpr size_t							PointVertexCapacity = 4096u;
+	static constexpr size_t							IndexCapacity = 32768u;
+
+	uint32											IndexBufferMemoryPoolId = UINT32_MAX;
+	Vector<uint32>									FreeMeshIds;
+	UnorderedMap<uint64, uint32>					MeshAssetLookup;
+	UnorderedMap<VertexLayoutEnum, uint32>			MeshVertexBufferLookup;
+	UnorderedMap<MeshProperitesLayoutEnum, uint32>  MeshPropertiesBufferLookup;
+	Vector<MeshAssetData>							MeshAssetDataList;
+	Vector<Mesh>									MeshList;
+
+	uint32											GetNextMeshId();
+	uint64											HashAssetKey(std::string_view key);
 
 public:
-	uint32		 MeshMemoryPoolId = UINT32_MAX;
-	Vector<Mesh> MeshList;
 
-	 uint						   CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
-	 uint						   CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, Vector<uint32>& indexList, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
-	 uint						   CreateSpriteMesh();
-	 uint						   CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec3& color);
-	 uint						   CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec4& color);
-	 uint						   CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec3& startColor, const vec3& endColor);
-	 uint						   CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec4& startColor, const vec4& endColor);
-	 uint						   CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec3& color);
-	 uint						   CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec4& color);
-	 uint						   CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec3& startColor, const vec3& endColor);
-	 uint						   CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec4& startColor, const vec4& endColor);
-	 const Vector<Mesh>			   FindMeshByMeshKey(const String& meshKey);
-	 const Vector<Mesh>			   FindMeshByMeshType(MeshTypeEnum meshType);
-	 const Vector<MeshDrawMessage> DrawMesh(const String& meshKey, bool alphaPass);
-	 const Vector<MeshDrawMessage> DrawMesh(MeshTypeEnum meshType, bool alphaPass);
-	 const Vector<MeshDrawMessage> DrawInstancedMesh(uint32 instanceMeshId, uint32 instanceMemoryPoolId, bool alphaPass);
+	uint32											MeshMemoryPoolId = UINT32_MAX;
+	void											StartUp();
+	uint											CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
+	uint											CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, Vector<uint32>& indexList, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
+	uint											CreateSpriteMesh();
+	uint											CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec3& color);
+	uint											CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec4& color);
+	uint											CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec3& startColor, const vec3& endColor);
+	uint											CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec4& startColor, const vec4& endColor);
+	uint											CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec3& color);
+	uint											CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec4& color);
+	uint											CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec3& startColor, const vec3& endColor);
+	uint											CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, const vec4& startColor, const vec4& endColor);
+	const Vector<Mesh>								FindMeshByMeshKey(const String& meshKey);
+	const Vector<Mesh>								FindMeshByMeshType(MeshTypeEnum meshType);
+	const Vector<MeshDrawMessage>					DrawMesh(const String& meshKey, bool alphaPass);
+	const Vector<MeshDrawMessage>					DrawMesh(MeshTypeEnum meshType, bool alphaPass);
+	const Vector<MeshDrawMessage>					DrawInstancedMesh(uint32 instanceMeshId, uint32 instanceMemoryPoolId, bool alphaPass);
 
-	 void						   Update(const float& deltaTime);
-	 void						   Destroy(uint meshId);
-	 void						   Destroy();
-	 const Mesh&				   FindMesh(const uint& meshId);
-	 MeshAssetData&				   FindMeshAssetData(const uint64& meshAssetId);
-	 Mesh&						   GetMesh(const uint& listIndex) { return MeshList[listIndex]; }
+	void											Update(const float& deltaTime);
+	void											Destroy(uint meshId);
+	void											Destroy();
+
+	const Mesh&										FindMesh(const uint& meshId);
+	MeshAssetData&									FindMeshAssetData(const uint64& meshAssetId);
+	Mesh&											GetMesh(const uint& listIndex) { return MeshList[listIndex]; }
 };
 ENGINE_DLL_EXPORT extern  MeshSystem& meshSystem;
 inline MeshSystem& MeshSystem::Get()

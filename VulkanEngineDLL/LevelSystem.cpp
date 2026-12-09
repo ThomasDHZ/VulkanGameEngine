@@ -326,7 +326,9 @@ void LevelSystem::LoadLevelMesh(VkGuid& tileSetId)
 
         VertexLayout vertexData =
         {
-            .VertexDataSize = LevelLayerList[x].VertexList.size() * sizeof(Vertex2d),
+            .VertexLayoutType = kVertexLayout_Vertex2D,
+            .VertexCount = LevelLayerList[x].VertexList.size(),
+            .SizeOfVertex = sizeof(Vertex2d),
             .VertexData = LevelLayerList[x].VertexList.data()
         };
         meshSystem.CreateMesh("__LevelMesh__" + std::to_string(x), MeshTypeEnum::kMesh_StaticMesh, vertexData, LevelLayerList[x].IndexList, x, DrawFlagBits::kDrawFlag_DrawMesh, LevelLayerList[x].MaterialId);
@@ -359,7 +361,9 @@ void LevelSystem::LoadSkyBoxMesh()
 
     VertexLayout vertexData =
     {
-        .VertexDataSize = skyBoxVertices.size() * sizeof(SkyboxVertex),
+        .VertexLayoutType = kVertexLayout_SkyBoxVertex,
+        .VertexCount = skyBoxVertices.size(),
+        .SizeOfVertex = sizeof(SkyboxVertex),
         .VertexData = skyBoxVertices.data()
     };
 

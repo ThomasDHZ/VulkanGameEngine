@@ -9,6 +9,18 @@
 
 MeshSystem& meshSystem = MeshSystem::Get();
 
+void MeshSystem::StartUp()
+{
+	MeshVertexBufferLookup[kVertexLayout_Vertex2D]			   = memoryPoolSystem.AddMemoryPool(sizeof(Vertex2d),			  Vertex2dCapacity, true);
+	MeshVertexBufferLookup[kVertexLayout_SpriteInstanceVertex] = memoryPoolSystem.AddMemoryPool(sizeof(SpriteInstance),		  SpriteInstanceCapacity, true);
+	MeshVertexBufferLookup[kVertexLayout_SkyBoxVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(SkyboxVertex),		  SkyboxCapacity, true);
+	MeshVertexBufferLookup[kVertexLayout_Line2DVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(LineVertex2d),		  Line2dCapacity, true);
+	MeshVertexBufferLookup[kVertexLayout_Line3DVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(LineVertex3d),		  Line3dCapacity, true);
+	MeshVertexBufferLookup[kVertexLayout_PointVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(PointVertex),		  PointVertexCapacity, true);
+	IndexBufferMemoryPoolId									   = memoryPoolSystem.AddMemoryPool(sizeof(uint32),				  IndexCapacity, true);
+	//MeshPropertiesBufferLookup[kMeshPropertiesDefault]		   = memoryPoolSystem.AddMemoryPool(sizeof(MeshPropertiesStruct), Vertex2dCapacity, sizeof(GpuMemoryPoolHeader), true);
+}
+
 uint32 MeshSystem::GetNextMeshId()
 {
 	if (!FreeMeshIds.empty())
@@ -34,11 +46,15 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 	{
 		MeshAssetDataList.emplace_back(MeshAssetData
 			{
-				.VertexBufferId = bufferSystem.CreateStaticBuffer(vertexData.VertexData, vertexData.VertexDataSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT),
+				.VertexBufferId = MeshVertexBufferLookup[vertexData.VertexLayoutType],
+				.VertexCount = (uint32)vertexData.VertexCount,
+				.SizeofVertex = vertexData.SizeOfVertex,
 				.MeshType = meshType,
-				.MeshDrawFlags = meshDrawFlags
+				.MeshDrawFlags = meshDrawFlags,
+				.MeshVertexType = vertexData.VertexLayoutType
 			});
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
+
 	}
 
 	uint32 meshPropertiesIndex = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).AllocateObject();
@@ -50,6 +66,8 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		{
 			.MeshId = meshId,
 			.SharedAssetId = meshHash,
+			.VertexMemoryPoolIndex = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[vertexData.VertexLayoutType]).AllocateObjectBlock(vertexData.VertexData, vertexData.SizeOfVertex, (uint32)vertexData.VertexCount),
+			.IndiceMemoryPoolIndex = UINT32_MAX,
 			.MeshPropertiesIndex = static_cast<uint32>(meshPropertiesIndex),
 			.Position = vec3(0.0f),
 			.Rotation = vec3(0.0f),
@@ -74,11 +92,14 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 	{
 		MeshAssetDataList.emplace_back(MeshAssetData
 			{
-				.VertexBufferId = bufferSystem.CreateStaticBuffer(vertexData.VertexData, vertexData.VertexDataSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT),
+				.VertexBufferId = MeshVertexBufferLookup[vertexData.VertexLayoutType],
 				.IndexBufferId = bufferSystem.CreateVulkanBuffer<uint32>(indexList, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, true),
+				.VertexCount = (uint32)vertexData.VertexCount,
 				.IndexCount = static_cast<uint>(indexList.size()),
+				.SizeofVertex = vertexData.SizeOfVertex,
 				.MeshType = meshType,
-				.MeshDrawFlags = meshDrawFlags
+				.MeshDrawFlags = meshDrawFlags,
+				.MeshVertexType = vertexData.VertexLayoutType
 			});
 		MeshAssetLookup[meshHash] = MeshAssetDataList.size() - 1;
 	}
@@ -93,6 +114,8 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 		{
 			.MeshId = meshId,
 			.SharedAssetId = meshHash,
+			.VertexMemoryPoolIndex = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[vertexData.VertexLayoutType]).AllocateObjectBlock(vertexData.VertexData, vertexData.SizeOfVertex, (uint32)vertexData.VertexCount),
+			.IndiceMemoryPoolIndex = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).AllocateObjectBlock(indexList.data(), sizeof(uint32), indexList.size()),
 			.MeshPropertiesIndex = static_cast<uint32>(objectIndex),
 			.Position = vec3(0.0f),
 			.Rotation = vec3(0.0f),
@@ -100,6 +123,35 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 			.MaterialId = materialId,
 			.MeshLayer = meshLayer
 		});
+	if (MeshList.back().VertexMemoryPoolIndex == 7168)
+	{
+		void* ptr = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[vertexData.VertexLayoutType]).m_mappedMemoryPoolBufferPtr;
+		float* f = static_cast<float*>(ptr) + (7168 * (vertexData.SizeOfVertex / 4));
+		int a = 234;
+	}
+
+	uint32 start = MeshList.back().IndiceMemoryPoolIndex;
+	// immediately read back
+	uint32* p = static_cast<uint32*>(memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).m_mappedMemoryPoolBufferPtr)
+		+ memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).SizeOfHeader() / 4   // if any header
+		+ start;
+	for (int i = 0; i < 8; ++i)
+		printf("%u ", p[i]);   // should print 0 1 2 3 … or whatever is in indexList
+	printf("\n");
+
+	printf("Allocated index block at %u  (count %zu)\n",
+		MeshList.back().IndiceMemoryPoolIndex,
+		indexList.size());
+
+	const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(MeshList.back().SharedAssetId);
+	printf("Drawing mesh %u  IndiceMemoryPoolIndex=%u  IndexCount=%u\n",
+		MeshList.back().MeshId,
+		MeshList.back().IndiceMemoryPoolIndex,
+		meshAsset.IndexCount);
+
+	VkBuffer poolBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId)
+		.MemoryPoolBufferData().Buffer();
+	printf("Index pool VkBuffer = %p\n", (void*)poolBuffer);
 	return meshId;
 }
 
@@ -122,7 +174,9 @@ uint MeshSystem::CreateSpriteMesh()
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(Vertex2d) * spriteVertexList.size(),
+		.VertexLayoutType = kVertexLayout_SpriteInstanceVertex,
+		.VertexCount = spriteVertexList.size(),
+		.SizeOfVertex = sizeof(Vertex2d),
 		.VertexData = spriteVertexList.data(),
 	};
 
@@ -144,7 +198,9 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
+		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -166,7 +222,9 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
+		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -188,7 +246,9 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
+		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -210,7 +270,9 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex2d) * lineVertexList.size(),
+		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -232,7 +294,9 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
+		.VertexLayoutType = kVertexLayout_Line3DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -254,7 +318,9 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
+		.VertexLayoutType = kVertexLayout_Line3DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -276,7 +342,9 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
+			.VertexLayoutType = kVertexLayout_Line3DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -298,7 +366,9 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexDataSize = sizeof(LineVertex3d) * lineVertexList.size(),
+		.VertexLayoutType = kVertexLayout_Line3DVertex,
+		.VertexCount = lineVertexList.size(),
+		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),
 	};
 
@@ -424,11 +494,13 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(const String& meshKey, bool a
 				.IndexCount = meshAsset.IndexCount,
 				.InstanceCount = 1,
 				.MeshPropertiesIndex = mesh.MeshPropertiesIndex,
+				.SizeofVertex = meshAsset.SizeofVertex,
 				.FirstIndex = 0,
 				.StartInstanceIndex = 0,
 				.VertexOffset = 0,
-				.VertexBuffer = bufferSystem.FindVulkanBuffer(meshAsset.VertexBufferId).Buffer(),
-				.IndexBuffer = bufferSystem.FindVulkanBuffer(meshAsset.IndexBufferId).Buffer(),
+				.IndiceOffset = 0,
+				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
+				.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 			});
 	}
 	return meshDrawMessageList;
@@ -455,11 +527,13 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(MeshTypeEnum meshType, bool a
 				.IndexCount = meshAsset.IndexCount,
 				.InstanceCount = 1,
 				.MeshPropertiesIndex = mesh.MeshPropertiesIndex,
+				.SizeofVertex = meshAsset.SizeofVertex,
 				.FirstIndex = 0,
 				.StartInstanceIndex = 0,
 				.VertexOffset = 0,
-				.VertexBuffer = bufferSystem.FindVulkanBuffer(meshAsset.VertexBufferId).Buffer(),
-				.IndexBuffer = bufferSystem.FindVulkanBuffer(meshAsset.IndexBufferId).Buffer(),
+				.IndiceOffset = 0,
+				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
+					.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 			});
 	}
 	return meshDrawMessageList;
@@ -487,12 +561,14 @@ const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshI
 			.IndexCount = meshAsset.IndexCount,
 			.InstanceCount = instanceMemoryPool.ActiveCount(),
 			.MeshPropertiesIndex = spriteMesh.MeshPropertiesIndex,
+			.SizeofVertex = meshAsset.SizeofVertex,
 			.FirstIndex = 0,
 			.StartInstanceIndex = 0,
-			.VertexOffset = instanceMemoryPool.MemoryPoolDataStartOffset(),
+			.VertexOffset = 0,
+			.IndiceOffset = 0,
 			.InstanceOffset = instanceMemoryPool.MemoryPoolDataStartOffset(),
 			.VertexBuffer = instanceBuffer.Buffer(),
-			.IndexBuffer = bufferSystem.FindVulkanBuffer(meshAsset.IndexBufferId).Buffer(),
+			.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 		});
 	return meshDrawMessageList;
 }
