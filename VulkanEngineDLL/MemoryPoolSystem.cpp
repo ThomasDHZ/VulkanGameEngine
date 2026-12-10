@@ -19,7 +19,7 @@ void MemoryPoolSystem::StartUp()
     MemoryPoolMap[materialSystem.MaterialMemoryPoolId]      = MemoryPool(sizeof(GPUMaterial)            , MaterialInitialCapacity,         sizeof(GpuMemoryPoolHeader), false);
     MemoryPoolMap[lightSystem.DirectionalLightMemoryPoolId] = MemoryPool(sizeof(DirectionalLight)       , DirectionalLightInitialCapacity, sizeof(GpuMemoryPoolHeader), false);
     MemoryPoolMap[lightSystem.PointLightMemoryPoolId]       = MemoryPool(sizeof(PointLight)             , PointLightInitialCapacity,       sizeof(GpuMemoryPoolHeader), false);
-    MemoryPoolMap[spriteSystem.SpriteInstanceMemoryPoolId]  = MemoryPool(nullptr, 0, sizeof(SpriteInstance),  512u, true);
+    MemoryPoolMap[spriteSystem.SpriteInstanceMemoryPoolId]  = MemoryPool(sizeof(SpriteInstance)         , 512u,                                                         true);
 
     SceneDataBuffer sceneData = {};
     SceneDataBufferIndex = bufferSystem.CreateDynamicBuffer(&sceneData, sizeof(SceneDataBuffer), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
