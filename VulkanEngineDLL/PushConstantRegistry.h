@@ -13,6 +13,7 @@ struct PushConstantContext
     uint32                          MipCount = 0;
     float                           LevelHeightScale = 0.079f;
     VkDeviceAddress                 SceneDataBufferPtr = 0;
+    VkDeviceAddress                 VertexExtPropertiesBufferPtr = 0;
     VkDeviceAddress                 MeshPropertiesBufferPtr = 0;
     VkDeviceAddress                 MaterialPropertiesBufferPtr = 0;
     VkDeviceAddress                 DirectionalLightPropertiesBufferPtr = 0;

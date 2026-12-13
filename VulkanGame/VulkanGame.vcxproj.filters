@@ -78,6 +78,9 @@
     <ClInclude Include="RegisterVertexLayout.h">
       <Filter>Header Files\Registery Commands</Filter>
     </ClInclude>
+    <ClInclude Include="VertexExtProperties.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AndroidMain.cpp">

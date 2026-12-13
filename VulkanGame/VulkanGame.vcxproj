@@ -163,6 +163,7 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="SystemClock.h" />
     <ClInclude Include="TimeSystem.h" />
+    <ClInclude Include="VertexExtProperties.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\VulkanEngineCore\External\SPIRV-Reflect\spirv_reflect.cpp" />

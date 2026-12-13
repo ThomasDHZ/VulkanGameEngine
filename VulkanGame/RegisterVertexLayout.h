@@ -1,6 +1,7 @@
 #pragma once
 #include <VertexLayoutRegistry.h>
 #include <Vertex.h>
+#include "VertexExtProperties.h"
 
 enum VertexLayoutEnum : uint32
 {
@@ -12,6 +13,12 @@ enum VertexLayoutEnum : uint32
     kVertexLayout_PointVertex,
     kVertexLayout_TextVertex,
     kVertexLayout_Undefined
+};
+
+enum VertexExtPropertiesEnum : uint32
+{
+    kVertexExtProperties_None = 0,
+    kVertexExtProperties_Liquid = 0,
 };
 
 void RegisterVertexLayouts();

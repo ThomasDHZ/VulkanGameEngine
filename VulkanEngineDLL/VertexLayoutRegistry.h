@@ -10,6 +10,7 @@ enum UpdateTypeEnum
 };
 
 using VertexTypeId = uint32;
+using VertexExtPropertiesTypeId = uint32;
 class ENGINE_DLL_EXPORT VertexLayoutRegistry
 {
 public:

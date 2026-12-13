@@ -21,7 +21,8 @@ layout(push_constant) uniform PointLightSceneDataDepthBuffer
     int      PointLightBufferIndex;
     int      PointLightViewIndex;
     float    LevelHeightScale;
-    uint64_t SceneDataBufferPtr; 
+    uint64_t SceneDataBufferPtr;
+    uint64_t VertexExtPropertiesBufferPtr;
     uint64_t MeshPropertiesBufferPtr; 
     uint64_t MaterialPropertiesBufferPtr; 
     uint64_t DirectionalLightPropertiesBufferPtr; 

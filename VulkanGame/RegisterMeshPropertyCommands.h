@@ -1,7 +1,7 @@
 #pragma once
 #include <MeshPropertiesRegistery.h>
 
-//enum MeshProperitesLayoutEnum
+//enum MeshProperitesLayoutEnum : uint32
 //{
 //	kMeshPropertiesNone,
 //	kMeshPropertiesDefault,

@@ -321,6 +321,9 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
         {
             pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::WireFramePipeline]);
         }
+
+        MeshAssetData assetData;
+        if(!drawMessage.DrawMeshList.empty()) assetData = meshSystem.FindMeshAssetData(drawMessage.DrawMeshList[drawIndex].MeshAssetId);
         PushConstantContext pushConstantContext = PushConstantContext
         {
             .RenderPassGuid = drawMessage.RenderPassGuid,
@@ -331,6 +334,7 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
             .MipCount = mipCount,
             .LevelHeightScale = levelSystem.HeightScale,
             .SceneDataBufferPtr = bufferSystem.FindVulkanBuffer(memoryPoolSystem.SceneDataBufferIndex).GpuBufferPtr(),
+            .VertexExtPropertiesBufferPtr = drawMessage.DrawMeshList.empty() ? 0 : memoryPoolSystem.FindMemoryPool(assetData.VertexExtPropertiesBufferId).MemoryPoolBufferData().GpuBufferPtr(),
             .MeshPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(meshSystem.MeshMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
             .MaterialPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(materialSystem.MaterialMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
             .DirectionalLightPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(lightSystem.DirectionalLightMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),

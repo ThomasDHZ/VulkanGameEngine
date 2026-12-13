@@ -15,7 +15,8 @@
 
 layout(push_constant) uniform LightingPushConstants
 {
-    uint64_t SceneDataBufferPtr; 
+    uint64_t SceneDataBufferPtr;
+    uint64_t VertexExtPropertiesBufferPtr;
     uint64_t MeshPropertiesBufferPtr; 
     uint64_t MaterialPropertiesBufferPtr; 
     uint64_t DirectionalLightPropertiesBufferPtr; 
