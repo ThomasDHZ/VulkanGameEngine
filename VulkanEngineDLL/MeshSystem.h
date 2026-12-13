@@ -4,22 +4,23 @@
 #include "ShaderSystem.h"
 #include "MemoryPoolSystem.h"
 #include "RenderSystem.h"
+#include "VertexLayoutRegistry.h"
+#include "MeshPropertiesRegistery.h"
 #include <xxhash.h>
 #include <entt/entt.hpp>
 #include <VulkanMesh.h>
 #include "Vertex.h"
-
-enum VertexLayoutEnum
-{
-	kVertexLayout_NullVertex,
-	kVertexLayout_Vertex2D,
-	kVertexLayout_SkyBoxVertex,
-	kVertexLayout_Line2DVertex,
-	kVertexLayout_Line3DVertex,
-	kVertexLayout_PointVertex,
-	kVertexLayout_TextVertex,
-	kVertexLayout_Undefined
-};
+//enum VertexLayoutEnum2 : uint32
+//{
+//	kVertexLayout_NullVertex,
+//	kVertexLayout_Vertex2D,
+//	kVertexLayout_SkyBoxVertex,
+//	kVertexLayout_Line2DVertex,
+//	kVertexLayout_Line3DVertex,
+//	kVertexLayout_PointVertex,
+//	kVertexLayout_TextVertex,
+//	kVertexLayout_Undefined
+//};
 
 enum MeshProperitesLayoutEnum
 {
@@ -73,13 +74,13 @@ struct MeshAssetData
 	uint32					 SizeofVertex			= UINT32_MAX;
 	MeshTypeEnum			 MeshType				= kMesh_Undefined;
 	DrawFlagBits			 MeshDrawFlags			= kDrawFlag_DrawDefault;
-	VertexLayoutEnum		 MeshVertexType			= kVertexLayout_NullVertex;
+	VertexTypeId		 MeshVertexType			= 0;
 	MeshProperitesLayoutEnum MeshPropertiesType		= kMeshPropertiesNone;
 };
 
 struct VertexLayout
 {
-	VertexLayoutEnum VertexLayoutType = kVertexLayout_NullVertex;
+	VertexTypeId VertexLayoutType = 0;
 	size_t VertexCount;
 	uint32 SizeOfVertex;
 	void* VertexData = nullptr;
@@ -109,8 +110,8 @@ private:
 	uint32											IndexBufferMemoryPoolId = UINT32_MAX;
 	Vector<uint32>									FreeMeshIds;
 	UnorderedMap<uint64, uint32>					MeshAssetLookup;
-	UnorderedMap<VertexLayoutEnum, uint32>			MeshVertexBufferLookup;
-	UnorderedMap<MeshProperitesLayoutEnum, uint32>  MeshPropertiesBufferLookup;
+	UnorderedMap<VertexTypeId, uint32>				MeshVertexBufferLookup;
+	UnorderedMap<MeshPropertiesTypeId, uint32>		MeshPropertiesBufferLookup;
 	Vector<MeshAssetData>							MeshAssetDataList;
 	Vector<Mesh>									MeshList;
 
@@ -121,6 +122,8 @@ public:
 
 	uint32											MeshMemoryPoolId = UINT32_MAX;
 	void											StartUp();
+	void											CreateVertexLayoutMemoryPool(VertexTypeId vertexType, size_t sizeOfVertex, uint32 vertexStartCapacity, bool compactMemoryPool);
+	void											CreateMeshPropertiesMemoryPool(MeshPropertiesTypeId meshPropertiesType, size_t sizeOfVertex, uint32 vertexStartCapacity, bool compactMemoryPool);
 	uint											CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
 	uint											CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, Vector<uint32>& indexList, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
 	uint											CreateSpriteMesh();

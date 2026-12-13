@@ -157,7 +157,9 @@
     <ClInclude Include="RegisterGameObjectComponents.h" />
     <ClInclude Include="GameSystem.h" />
     <ClInclude Include="InputSystem.h" />
+    <ClInclude Include="RegisterMeshPropertyCommands.h" />
     <ClInclude Include="RegisterPushConstantCommands.h" />
+    <ClInclude Include="RegisterVertexLayout.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="SystemClock.h" />
     <ClInclude Include="TimeSystem.h" />
@@ -170,7 +172,9 @@
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="RegisterCustomDrawCommands.cpp" />
     <ClCompile Include="RegisterGameObjectComponents.cpp" />
+    <ClCompile Include="RegisterMeshPropertyCommands.cpp" />
     <ClCompile Include="RegisterPushConstantCommands.cpp" />
+    <ClCompile Include="RegisterVertexLayout.cpp" />
     <ClCompile Include="SystemClock.cpp" />
     <ClCompile Include="TimeSystem.cpp" />
   </ItemGroup>

@@ -11,13 +11,17 @@ MeshSystem& meshSystem = MeshSystem::Get();
 
 void MeshSystem::StartUp()
 {
-	MeshVertexBufferLookup[kVertexLayout_Vertex2D]			   = memoryPoolSystem.AddMemoryPool(sizeof(Vertex2d),			  Vertex2dCapacity, true);
-	MeshVertexBufferLookup[kVertexLayout_SkyBoxVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(SkyboxVertex),		  SkyboxCapacity, true);
-	MeshVertexBufferLookup[kVertexLayout_Line2DVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(LineVertex2d),		  Line2dCapacity, true);
-	MeshVertexBufferLookup[kVertexLayout_Line3DVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(LineVertex3d),		  Line3dCapacity, true);
-	MeshVertexBufferLookup[kVertexLayout_PointVertex]		   = memoryPoolSystem.AddMemoryPool(sizeof(PointVertex),		  PointVertexCapacity, true);
 	IndexBufferMemoryPoolId									   = memoryPoolSystem.AddMemoryPool(sizeof(uint32),				  IndexCapacity, true);
-	//MeshPropertiesBufferLookup[kMeshPropertiesDefault]		   = memoryPoolSystem.AddMemoryPool(sizeof(MeshPropertiesStruct), Vertex2dCapacity, sizeof(GpuMemoryPoolHeader), true);
+}
+
+void MeshSystem::CreateVertexLayoutMemoryPool(VertexTypeId vertexType, size_t sizeOfVertex, uint32 vertexStartCapacity, bool compactMemoryPool)
+{
+	MeshVertexBufferLookup[vertexType] = memoryPoolSystem.AddMemoryPool(sizeOfVertex, vertexStartCapacity, compactMemoryPool);
+}
+
+void MeshSystem::CreateMeshPropertiesMemoryPool(MeshPropertiesTypeId meshPropertiesType, size_t sizeOfMeshProperties, uint32 meshPropertiesStartCapacity, bool compactMemoryPool)
+{
+	MeshPropertiesBufferLookup[meshPropertiesType] = memoryPoolSystem.AddMemoryPool(sizeOfMeshProperties, meshPropertiesStartCapacity, compactMemoryPool);
 }
 
 uint32 MeshSystem::GetNextMeshId()
@@ -135,7 +139,7 @@ uint MeshSystem::CreateSpriteMesh()
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Vertex2D,
+		.VertexLayoutType = 1,
 		.VertexCount = 0,
 		.SizeOfVertex = 0,
 		.VertexData = nullptr,
@@ -159,7 +163,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexLayoutType = 3,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
@@ -183,7 +187,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexLayoutType = 3,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
@@ -207,7 +211,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexLayoutType = 3,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
@@ -231,7 +235,7 @@ uint MeshSystem::CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Line2DVertex,
+		.VertexLayoutType = 3,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex2d),
 		.VertexData = lineVertexList.data(),
@@ -255,7 +259,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Line3DVertex,
+		.VertexLayoutType = 4,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),
@@ -279,7 +283,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Line3DVertex,
+		.VertexLayoutType = 4,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),
@@ -303,7 +307,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-			.VertexLayoutType = kVertexLayout_Line3DVertex,
+			.VertexLayoutType = 4,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),
@@ -327,7 +331,7 @@ uint MeshSystem::CreateLineMesh3D(const vec3& startPoint, const vec3& endPoint, 
 
 	VertexLayout vertexData =
 	{
-		.VertexLayoutType = kVertexLayout_Line3DVertex,
+		.VertexLayoutType = 4,
 		.VertexCount = lineVertexList.size(),
 		.SizeOfVertex = sizeof(LineVertex3d),
 		.VertexData = lineVertexList.data(),

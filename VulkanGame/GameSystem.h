@@ -10,6 +10,8 @@ class MeshSystem;
 class GameSystem
 {
 private:
+    void RegisterCommandsAndSettings();
+
 public:
     GameSystem();
     ~GameSystem();

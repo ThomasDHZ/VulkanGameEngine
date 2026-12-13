@@ -35,7 +35,7 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
     DescripterPool = VulkanBoundDescriptorSet(16);
     DescripterPool.AddDescriptorSetBindings(Vector<VulkanDescriptorSet>
     {
-            VulkanDescriptorSet
+        VulkanDescriptorSet
         {
             .Binding = Texture2DBinding,
             .DescriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -46,7 +46,7 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
             .pBindings = nullptr,
             .pImmutableSamplers = nullptr
         },
-            VulkanDescriptorSet
+        VulkanDescriptorSet
         {
             .Binding = Texture3DBinding,
             .DescriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -57,7 +57,7 @@ void MemoryPoolSystem::CreateGlobalBindlessDescriptorSet()
             .pBindings = nullptr,
             .pImmutableSamplers = nullptr
         },
-            VulkanDescriptorSet
+        VulkanDescriptorSet
         {
             .Binding = CubeMapDescriptorBinding,
             .DescriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,

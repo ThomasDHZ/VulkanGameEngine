@@ -159,6 +159,12 @@
     <ClInclude Include="..\External\ktx\include\ktx.h">
       <Filter>Header Files\External</Filter>
     </ClInclude>
+    <ClInclude Include="MeshPropertiesRegistery.h">
+      <Filter>Header Files\Registries</Filter>
+    </ClInclude>
+    <ClInclude Include="VertexLayoutRegistry.h">
+      <Filter>Header Files\Registries</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="from_json.cpp">
@@ -258,6 +264,12 @@
       <Filter>Source Files\Registries</Filter>
     </ClCompile>
     <ClCompile Include="CustomDrawCommandRegistry.cpp">
+      <Filter>Source Files\Registries</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshPropertiesRegistery.cpp">
+      <Filter>Source Files\Registries</Filter>
+    </ClCompile>
+    <ClCompile Include="VertexLayoutRegistry.cpp">
       <Filter>Source Files\Registries</Filter>
     </ClCompile>
   </ItemGroup>

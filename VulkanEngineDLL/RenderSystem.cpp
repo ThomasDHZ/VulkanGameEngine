@@ -316,6 +316,7 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
         const VulkanRenderPass& renderPass = renderSystem.FindRenderPass(drawMessage.RenderPassGuid);
         VulkanPipelinePackage pipelinePackage = FindPipelinePackage(drawMessage.PipelinePackageGuid);
         VulkanPipeline pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
+
         if (FindPipelinePackageByPipelineType(pipelinePackage.PipelinePackageId, PipelineTypeEnum::WireFramePipeline))
         {
             pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::WireFramePipeline]);

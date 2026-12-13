@@ -30,6 +30,8 @@ GameSystem gameSystem = GameSystem();
 #include "RegisterCustomDrawCommands.h"
 #include "RegisterGameObjectComponents.h"
 #include "RegisterPushConstantCommands.h"
+#include "RegisterVertexLayout.h"
+#include "RegisterMeshPropertyCommands.h"
 
 GameSystem::GameSystem()
 {
@@ -39,6 +41,15 @@ GameSystem::GameSystem()
 GameSystem::~GameSystem()
 {
 
+}
+
+void GameSystem::RegisterCommandsAndSettings()
+{
+    RegisterVertexLayouts();
+    RegisterMeshProperties();
+    RegisterCustomDrawCommands();
+    RegisterGameObjectComponents();
+    RegisterPushConstantCommands();
 }
 
 void GameSystem::StartUp()
@@ -55,12 +66,11 @@ void GameSystem::StartUp()
     networkSystem.StartAsServer(7777);
     //luaScriptingSystem.StartUp();
     cSharpScriptSystem.Initialize();
+    RegisterCommandsAndSettings();
 #if defined(_WIN32)
     shaderSystem.CompileShaders(configSystem.ShaderSourceDirectory.c_str(), configSystem.CompiledShaderOutputDirectory.c_str());
 #endif
-    RegisterCustomDrawCommands();
-    RegisterGameObjectComponents();
-    RegisterPushConstantCommands();
+
     levelSystem.LoadLevel("Levels/TestLevel.json");
     //String text = String("asdfasdf");
    // textSystem.RenderText(text, vec2(200.0f), 32, vec3(1.0f));

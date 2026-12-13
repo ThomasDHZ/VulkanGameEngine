@@ -72,6 +72,12 @@
     <ClInclude Include="RegisterPushConstantCommands.h">
       <Filter>Header Files\Registery Commands</Filter>
     </ClInclude>
+    <ClInclude Include="RegisterMeshPropertyCommands.h">
+      <Filter>Header Files\Registery Commands</Filter>
+    </ClInclude>
+    <ClInclude Include="RegisterVertexLayout.h">
+      <Filter>Header Files\Registery Commands</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AndroidMain.cpp">
@@ -102,6 +108,12 @@
       <Filter>Source Files\Registery Commands</Filter>
     </ClCompile>
     <ClCompile Include="RegisterGameObjectComponents.cpp">
+      <Filter>Source Files\Registery Commands</Filter>
+    </ClCompile>
+    <ClCompile Include="RegisterVertexLayout.cpp">
+      <Filter>Source Files\Registery Commands</Filter>
+    </ClCompile>
+    <ClCompile Include="RegisterMeshPropertyCommands.cpp">
       <Filter>Source Files\Registery Commands</Filter>
     </ClCompile>
   </ItemGroup>

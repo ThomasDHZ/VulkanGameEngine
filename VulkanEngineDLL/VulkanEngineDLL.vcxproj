@@ -167,6 +167,7 @@
     <ClInclude Include="LightSystem.h" />
     <ClInclude Include="LuaScriptingSystem.h" />
     <ClInclude Include="MemoryPoolSystem.h" />
+    <ClInclude Include="MeshPropertiesRegistery.h" />
     <ClInclude Include="PushConstantRegistry.h" />
     <ClInclude Include="RenderSystem.h" />
     <ClInclude Include="SpriteSystem.h" />
@@ -179,6 +180,7 @@
     <ClInclude Include="ShaderSystem.h" />
     <ClInclude Include="TextureSystem.h" />
     <ClInclude Include="Transform2DComponent.h" />
+    <ClInclude Include="VertexLayoutRegistry.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\VulkanEngineCore\External\SPIRV-Reflect\spirv_reflect.cpp" />
@@ -204,6 +206,7 @@
     <ClCompile Include="LightSystem.cpp" />
     <ClCompile Include="LuaScriptingSystem.cpp" />
     <ClCompile Include="MemoryPoolSystem.cpp" />
+    <ClCompile Include="MeshPropertiesRegistery.cpp" />
     <ClCompile Include="PushConstantRegistry.cpp" />
     <ClCompile Include="RenderSystem.cpp" />
     <ClCompile Include="SpriteSystem.cpp" />
@@ -214,6 +217,7 @@
     <ClCompile Include="MeshSystem.cpp" />
     <ClCompile Include="ShaderSystem.cpp" />
     <ClCompile Include="TextureSystem.cpp" />
+    <ClCompile Include="VertexLayoutRegistry.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

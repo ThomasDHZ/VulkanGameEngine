@@ -61,7 +61,7 @@ void TextSystem::RenderText(String& text, vec2 textPosition, float scale, vec3 c
     }
     VertexLayout vertexData =
     {
-         .VertexLayoutType = kVertexLayout_TextVertex,
+         .VertexLayoutType = 6,
         .VertexCount = textVertexList.size(),
         .SizeOfVertex = sizeof(TextVertex2d),
         .VertexData = textVertexList.data(),

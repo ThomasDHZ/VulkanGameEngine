@@ -326,7 +326,7 @@ void LevelSystem::LoadLevelMesh(VkGuid& tileSetId)
 
         VertexLayout vertexData =
         {
-            .VertexLayoutType = kVertexLayout_Vertex2D,
+            .VertexLayoutType = 1,
             .VertexCount = LevelLayerList[x].VertexList.size(),
             .SizeOfVertex = sizeof(Vertex2d),
             .VertexData = LevelLayerList[x].VertexList.data()
@@ -361,7 +361,7 @@ void LevelSystem::LoadSkyBoxMesh()
 
     VertexLayout vertexData =
     {
-        .VertexLayoutType = kVertexLayout_SkyBoxVertex,
+        .VertexLayoutType = 2,
         .VertexCount = skyBoxVertices.size(),
         .SizeOfVertex = sizeof(SkyboxVertex),
         .VertexData = skyBoxVertices.data()
