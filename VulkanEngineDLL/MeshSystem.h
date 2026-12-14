@@ -47,9 +47,11 @@ struct VertexLayout
 {
 	VertexTypeId			  VertexLayoutType			  = 0;
 	VertexExtPropertiesTypeId VertexExtPropertiesType     = 0;
-	size_t					  VertexCount;
-	uint32					  SizeOfVertex;
-	void*					  VertexData = nullptr;
+	size_t					  VertexCount				  = 0;
+	uint32					  SizeOfVertex				  = 0;
+	uint32					  SizeOfVertexProperties	  = 0;
+	void*					  VertexData				  = nullptr;
+	void*					  VertexPropertiesData		  = nullptr;
 };
 
 struct Mesh
@@ -81,6 +83,7 @@ struct MeshAssetData
 	uint32					  VertexCount				  = UINT32_MAX;
 	uint32					  IndexCount				  = UINT32_MAX;
 	uint32					  SizeofVertex				  = UINT32_MAX;
+	uint32					  SizeofVertexProperties	  = UINT32_MAX;
 	MeshTypeEnum			  MeshType					  = kMesh_Undefined;
 	DrawFlagBits			  MeshDrawFlags				  = kDrawFlag_DrawDefault;
 	VertexTypeId			  MeshVertexType			  = 0;
@@ -153,6 +156,7 @@ public:
 	MeshAssetData&									FindMeshAssetData(const uint64& meshAssetId);
 	Mesh&											GetMesh(const uint& listIndex) { return MeshList[listIndex]; }
 	void*											GetVertexData(const uint& meshId, size_t& returnVertexCount);
+	void*											GetVertexPropertiesData(const uint& meshId, size_t& returnVertexCount);
 };
 ENGINE_DLL_EXPORT extern  MeshSystem& meshSystem;
 inline MeshSystem& MeshSystem::Get()

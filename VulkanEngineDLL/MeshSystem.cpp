@@ -58,6 +58,7 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 				.VertexExtPropertiesBufferId = VertexExtPropertiesMemoryPoolLookUp[vertexData.VertexExtPropertiesType],
 				.VertexCount = (uint32)vertexData.VertexCount,
 				.SizeofVertex = vertexData.SizeOfVertex,
+				.SizeofVertexProperties = vertexData.SizeOfVertexProperties,
 				.MeshType = meshType,
 				.MeshDrawFlags = meshDrawFlags,
 				.MeshVertexType = vertexData.VertexLayoutType
@@ -107,6 +108,7 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 				.VertexCount = (uint32)vertexData.VertexCount,
 				.IndexCount = static_cast<uint>(indexList.size()),
 				.SizeofVertex = vertexData.SizeOfVertex,
+				.SizeofVertexProperties = vertexData.SizeOfVertexProperties,
 				.MeshType = meshType,
 				.MeshDrawFlags = meshDrawFlags,
 				.MeshVertexType = vertexData.VertexLayoutType
@@ -462,6 +464,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(const String& meshKey, bool a
 		meshDrawMessageList.emplace_back(MeshDrawMessage
 			{
 				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
+				.VertexExtBuffer = meshAsset.VertexExtPropertiesBufferId == UINT32_MAX ? nullptr : memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).MemoryPoolBufferData().Buffer(),
 				.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 				.InstanceBuffer = nullptr,
 				.MeshAssetId = mesh.SharedAssetId,
@@ -496,6 +499,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(MeshTypeEnum meshType, bool a
 		meshDrawMessageList.emplace_back(MeshDrawMessage
 			{
 				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
+				.VertexExtBuffer = meshAsset.VertexExtPropertiesBufferId == UINT32_MAX ? nullptr : memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).MemoryPoolBufferData().Buffer(),
 				.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 				.InstanceBuffer = nullptr,
 				.MeshAssetId = mesh.SharedAssetId,
@@ -529,6 +533,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshI
 	meshDrawMessageList.emplace_back(MeshDrawMessage
 		{
 			.VertexBuffer = instanceBuffer.Buffer(),
+			.VertexExtBuffer = meshAsset.VertexExtPropertiesBufferId == UINT32_MAX ? nullptr : memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).MemoryPoolBufferData().Buffer(),
 			.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 			.InstanceBuffer = nullptr,
 			.MeshAssetId = spriteMesh.SharedAssetId,
@@ -559,6 +564,15 @@ void* MeshSystem::GetVertexData(const uint& meshId, size_t& returnVertexCount)
 
 	void* memoryPoolBasePtr = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).RawMemoryPoolData(returnVertexCount);
 	return static_cast<byte*>(memoryPoolBasePtr) + mesh.VertexMemoryPoolIndex * meshAsset.SizeofVertex;
+}
+
+void* MeshSystem::GetVertexPropertiesData(const uint& meshId, size_t& returnVertexCount)
+{
+	const Mesh& mesh = FindMesh(meshId);
+	const MeshAssetData& meshAsset = FindMeshAssetData(mesh.SharedAssetId);
+	
+	void* memoryPoolBasePtr = memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).RawMemoryPoolData(returnVertexCount);
+	return static_cast<byte*>(memoryPoolBasePtr) + mesh.VertexMemoryPoolIndex * meshAsset.SizeofVertexProperties;
 }
 
 uint64 MeshSystem::HashAssetKey(std::string_view key)
