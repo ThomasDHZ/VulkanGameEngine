@@ -74,3 +74,12 @@ bool InputSystem::IsKeyReleased(int key) const
 {
     return keyboard.KeyPressed[key] == KS_RELEASED && m_previousKeys[key] != KS_RELEASED;
 }
+
+ivec2 InputSystem::WorldToClient(Camera& camera, vec2& worldPos)
+{
+    float clientX = (worldPos.x - camera.Position.x) / camera.Zoom;
+    float clientY = (worldPos.y - camera.Position.y) / camera.Zoom;
+
+    clientY = vulkanWindow.GetWindowSize().y - clientY;
+    return ivec2(static_cast<int>(std::round(clientX)), static_cast<int>(std::round(clientY)));
+}

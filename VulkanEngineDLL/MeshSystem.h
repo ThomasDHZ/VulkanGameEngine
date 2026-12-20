@@ -80,8 +80,10 @@ struct MeshAssetData
 	uint32					  InstanceBufferId			  = UINT32_MAX;
 	uint32					  VertexExtPropertiesBufferId = UINT32_MAX;
 	uint32					  MeshProperitesBufferId	  = UINT32_MAX;
+	uint32					  BoneWeightBufferId		  = UINT32_MAX;
 	uint32					  VertexCount				  = UINT32_MAX;
 	uint32					  IndexCount				  = UINT32_MAX;
+	uint32					  BoneCount					  = UINT32_MAX;
 	uint32					  SizeofVertex				  = UINT32_MAX;
 	uint32					  SizeofVertexProperties	  = UINT32_MAX;
 	MeshTypeEnum			  MeshType					  = kMesh_Undefined;
@@ -90,6 +92,12 @@ struct MeshAssetData
 	MeshProperitesLayoutEnum  MeshPropertiesType		  = kMeshPropertiesNone;
 };
 
+struct MeshBoneWeights
+{
+	ivec4					  BoneID					  = ivec4(0);
+	vec4					  BoneWeights				  = vec4(0.0f);
+	mat4					  BoneTransform				  = mat4(0.0f);
+};
 
 class ENGINE_DLL_EXPORT MeshSystem
 {

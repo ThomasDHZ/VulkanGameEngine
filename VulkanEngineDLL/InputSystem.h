@@ -2,6 +2,7 @@
 #include "DLL.h"
 #include <Platform.h>
 #include <InputEnum.h>
+#include "CameraSystem.h"
 
 class ENGINE_DLL_EXPORT InputSystem
 {
@@ -20,10 +21,11 @@ private:
 
 public:
 
-     void Update(const float& deltaTime);
-     bool IsKeyDown(int key) const;
-     bool IsKeyPressed(int key) const;
-     bool IsKeyReleased(int key) const;
+     void  Update(const float& deltaTime);
+     bool  IsKeyDown(int key) const;
+     bool  IsKeyPressed(int key) const;
+     bool  IsKeyReleased(int key) const;
+     ivec2 WorldToClient(Camera& camera, vec2& worldPos);
 };
 ENGINE_DLL_EXPORT extern  InputSystem& inputSystem;
 inline InputSystem& InputSystem::Get()
