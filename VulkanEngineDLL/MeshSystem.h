@@ -10,6 +10,10 @@
 #include <entt/entt.hpp>
 #include <VulkanMesh.h>
 #include "Vertex.h"
+#include <Animation3d.h>
+
+//#include <GltfLoaderSystem.h>
+
 //enum VertexLayoutEnum2 : uint32
 //{
 //	kVertexLayout_NullVertex,
@@ -54,6 +58,15 @@ struct VertexLayout
 	void*					  VertexPropertiesData		  = nullptr;
 };
 
+struct Node
+{
+	uint32		   NodeId = UINT32_MAX;
+	uint32		   ParentNodeId = UINT32_MAX;
+	String		   NodeName;
+	mat4		   NodeTransform = mat4(1.0f);
+	Vector<uint32> ChildNodeList;
+};
+
 struct Mesh
 {
 	uint32					  MeshId					  = UINT32_MAX;
@@ -70,6 +83,34 @@ struct Mesh
 	int						  MeshLayer;
 	bool					  IsTransformDirty			  = true;
 	bool					  IsMaterialDirty			  = true;
+};
+
+typedef uint32 NodeIdKey;
+typedef uint32 AnimationIdKey;
+struct Model
+{
+	AnimationIdKey						 CurrentAnimation = 0;
+	float								 AnimationTime = 0.0f;
+	float								 AnimationPlaySpeed = 1.0f;
+	UnorderedMap<NodeIdKey, uint32>		 NodeIdMap;
+	UnorderedMap<AnimationIdKey, uint32> Animations;
+	bool								 PlayAnimationFlag = false;
+//	const tg3_accessor* accessors;      uint32_t accessors_count;
+//	const tg3_animation* animations;     uint32_t animations_count;
+//	const tg3_material* materials;      uint32_t materials_count;
+//	const tg3_mesh* meshes;         uint32_t meshes_count;
+//	const tg3_node* nodes;          uint32_t nodes_count;
+//	const tg3_texture* textures;       uint32_t textures_count;
+//	const tg3_image* images;         uint32_t images_count;
+//	const tg3_skin* skins;          uint32_t skins_count;
+//	const tg3_sampler* samplers;       uint32_t samplers_count;
+//	const tg3_camera* cameras;        uint32_t cameras_count;
+//	const tg3_scene* scenes;         uint32_t scenes_count;
+//	const tg3_light* lights;         uint32_t lights_count;
+//	const tg3_audio_emitter* audio_emitters; uint32_t audio_emitters_count;
+//	const tg3_audio_source* audio_sources;  uint32_t audio_sources_count;
+//	const tg3_file* files;          uint32_t files_count;
+//	const int32_t* thumbnails;     uint32_t thumbnails_count;
 };
 
 struct MeshAssetData
@@ -128,6 +169,7 @@ private:
 	UnorderedMap<MeshPropertiesTypeId, uint32>		MeshPropertiesBufferLookup;
 	Vector<MeshAssetData>							MeshAssetDataList;
 	Vector<Mesh>									MeshList;
+	Vector<Node>									NodeList;
 
 	uint32											GetNextMeshId();
 	uint64											HashAssetKey(std::string_view key);

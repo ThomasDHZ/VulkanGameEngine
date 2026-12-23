@@ -11,6 +11,7 @@
 #include "InputSystem.h"
 #include "GameObjectComponentRegistry.h"
 #include "CustomDrawCommandRegistry.h"
+#include "GltfLoaderSystem.h"
 
 LevelSystem& levelSystem = LevelSystem::Get();
 
@@ -21,6 +22,8 @@ void LevelSystem::LoadLevel(const char* levelPath)
 
     nlohmann::json json = fileSystem.LoadJsonFile(levelPath);
     
+    gltfLoaderSystem.LoadModel("Models//TestAnimModel//model.glb");
+
     LoadSkyBox(json["SkyBox"]);
     LoadMaterials(json["Materials"]);
     LoadSpriteVram(json["SpriteVram"]);

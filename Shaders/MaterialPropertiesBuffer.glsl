@@ -102,9 +102,9 @@ struct BakedMaps
     vec3  SSSColor;
     float SSSWeight, SSSProfile, Thickness, SheenRoughness;
     float CoatWeight, CoatRoughness, CoatDarkening;
-      vec3  AttenuationColor;
-       float AttenuationDistance;
-          float TransmissionWeight;
+    vec3  AttenuationColor;
+    float AttenuationDistance;
+    float TransmissionWeight;
     float Anisotropy, AnisotropyRotation, ThinFilmWeight, ThinFilmThickness;
     uint  FeatureMask;
 };

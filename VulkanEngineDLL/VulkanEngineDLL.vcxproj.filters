@@ -165,6 +165,15 @@
     <ClInclude Include="VertexLayoutRegistry.h">
       <Filter>Header Files\Registries</Filter>
     </ClInclude>
+    <ClInclude Include="GltfLoaderSystem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\External\tinygltf\tiny_gltf_v3.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AnimationSystem.h">
+      <Filter>Header Files\Systems</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="from_json.cpp">
@@ -271,6 +280,15 @@
     </ClCompile>
     <ClCompile Include="VertexLayoutRegistry.cpp">
       <Filter>Source Files\Registries</Filter>
+    </ClCompile>
+    <ClCompile Include="GltfLoaderSystem.cpp">
+      <Filter>Header Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\External\tinygltf\tiny_gltf_v3.c">
+      <Filter>Header Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AnimationSystem.cpp">
+      <Filter>Source Files\Systems</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
