@@ -63,6 +63,7 @@ void GameSystem::StartUp()
     textSystem.SetFont("fonts/arial.ttf");
     memoryPoolSystem.StartUp();
     meshSystem.StartUp();
+    renderSystem.StartUp();
     networkSystem.StartAsServer(7777);
     //luaScriptingSystem.StartUp();
     cSharpScriptSystem.Initialize();

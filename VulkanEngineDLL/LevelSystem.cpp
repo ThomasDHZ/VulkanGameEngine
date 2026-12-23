@@ -140,7 +140,7 @@ void LevelSystem::Update(const float& deltaTime)
     sceneDataBuffer.InverseOrthoProjection = glm::inverse(ortho.ProjectionMatrix);
     sceneDataBuffer.InverseOrthoView = glm::inverse(ortho.ViewMatrix);
     sceneDataBuffer.PerspectiveViewDirection = vec3(0.0f, 0.0f, -1.0f);
-    sceneDataBuffer.InvertResolution = vec2(1.0f / (float)vulkan.RenderPassResolution().x, 1.0f / (float)vulkan.RenderPassResolution().y);
+    sceneDataBuffer.InvertResolution = vec2(1.0f / static_cast<float>(vulkan.RenderPassResolution().x), 1.0f / static_cast<float>(vulkan.RenderPassResolution().y));
     sceneDataBuffer.PointLightViewIndex = 0;
     sceneDataBuffer.PointLightShadowMapCellSize = 64.0f;
 }
@@ -161,7 +161,7 @@ Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandB
     if (UseIblLighting) renderPassNodeList = iblRenderSystem.CreateDrawCommands(commandBuffer, deltaTime);
     for (auto& renderPassGuid : RenderPassDrawList)
     {
-        const VulkanRenderPass& renderPass = renderSystem.FindRenderPass(renderPassGuid);
+        VulkanRenderPass& renderPass = renderSystem.FindRenderPass(renderPassGuid);
 
         uint32 maxMipLevelCount = 1;
         Vector<Vector<VulkanDrawMessage>> vulkanDrawMessageList;
@@ -182,11 +182,11 @@ Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandB
                 else if (subPass.MeshType == MeshTypeEnum::kMesh_InstanceMesh)  meshList = meshSystem.DrawInstancedMesh(spriteSystem.SpriteMeshId, instanceMemoryPoolId, subPass.AlphaRenderPass);
 
                 VulkanPipelinePackage pipelinePackage = renderSystem.FindPipelinePackage(subPass.PipelinePackageId);
-                const VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
+                VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
                 vulkanSubPassMessageList.emplace_back(VulkanDrawMessage
                     {
                         .RenderPassGuid = renderPassGuid,
-                        .PipelinePackageGuid = subPass.PipelinePackageId,
+                        .Pipeline = &pipeline,
                         .PrimitiveTopology = pipeline.PrimitiveTopology(),
                         .PushConstant = subPass.ShaderPushConstant,
                         .PushConstantUpdateRules = subPass.PushConstantUpdates,
@@ -203,7 +203,7 @@ Vector<RenderPassNode> LevelSystem::CreateDrawCommands(VkCommandBuffer& commandB
         }
         renderPassNodeList.emplace_back(RenderPassNode
             {
-               .RenderPassGuid = renderPassGuid,
+               .RenderPass = &renderPass,
                .SubPassDrawMessage = vulkanDrawMessageList,
                .MipCount = maxMipLevelCount
             });

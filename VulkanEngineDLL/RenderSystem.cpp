@@ -22,6 +22,18 @@ void RenderSystem::Update(void* windowHandle, const float& deltaTime)
     RecreateSwapchain(windowHandle, deltaTime);
 }
 
+void RenderSystem::StartUp()
+{
+    GpuBufferCache = GpuMemoryPoolCachePtrs
+    {
+        .SceneDataBufferPtr = &bufferSystem.FindVulkanBuffer(memoryPoolSystem.SceneDataBufferIndex),
+        .MeshPropertiesBufferPtr = &memoryPoolSystem.FindMemoryPool(meshSystem.MeshMemoryPoolId).MemoryPoolBufferData(),
+        .MaterialPropertiesBufferPtr = &memoryPoolSystem.FindMemoryPool(materialSystem.MaterialMemoryPoolId).MemoryPoolBufferData(),
+        .DirectionalLightPropertiesBufferPtr = &memoryPoolSystem.FindMemoryPool(lightSystem.DirectionalLightMemoryPoolId).MemoryPoolBufferData(),
+        .PointLightPropertiesBufferPtr = &memoryPoolSystem.FindMemoryPool(lightSystem.PointLightMemoryPoolId).MemoryPoolBufferData(),
+    };
+}
+
 RenderPassGuid RenderSystem::LoadRenderPass(const String& jsonPath, std::optional<MemoryPoolLoader> memoryPoolLoader)
 {
     RenderPassLoader renderPassLoader = fileSystem.LoadJsonFile(jsonPath).get<RenderPassLoader>();
@@ -314,13 +326,12 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
     if (drawMessage.PushConstant.has_value())
     {
         const VulkanRenderPass& renderPass = renderSystem.FindRenderPass(drawMessage.RenderPassGuid);
-        VulkanPipelinePackage pipelinePackage = FindPipelinePackage(drawMessage.PipelinePackageGuid);
-        VulkanPipeline pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
+        VulkanPipeline pipeline = *drawMessage.Pipeline;
 
-        if (FindPipelinePackageByPipelineType(pipelinePackage.PipelinePackageId, PipelineTypeEnum::WireFramePipeline))
-        {
-            pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::WireFramePipeline]);
-        }
+        //if (FindPipelinePackageByPipelineType(pipelinePackage.PipelinePackageId, PipelineTypeEnum::WireFramePipeline))
+        //{
+        //    pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::WireFramePipeline]);
+        //}
 
         MeshAssetData assetData;
         if(!drawMessage.DrawMeshList.empty()) assetData = meshSystem.FindMeshAssetData(drawMessage.DrawMeshList[drawIndex].MeshAssetId);
@@ -353,8 +364,7 @@ void RenderSystem::Draw(VkCommandBuffer& commandBuffer, Vector<RenderPassNode>& 
 {
     for (auto& renderPassNode : renderPassNodeList)
     {
-        VulkanRenderPass renderPass = FindRenderPass(renderPassNode.RenderPassGuid);
-        String a = renderPassNode.RenderPassGuid.ToString();
+        VulkanRenderPass renderPass = *renderPassNode.RenderPass;
 
         uint32 mipCount = std::max(1u, renderPassNode.MipCount);
         if (renderPassNode.PreRenderPassCmd) renderPassNode.PreRenderPassCmd(commandBuffer, renderPassNode);
@@ -369,15 +379,8 @@ void RenderSystem::Draw(VkCommandBuffer& commandBuffer, Vector<RenderPassNode>& 
                 for (auto& renderPassLayer : subPass)
                 {
                     Texture inputTexture;
-                    VulkanPipelinePackage pipelinePackage = FindPipelinePackage(renderPassLayer.PipelinePackageGuid);
-                    VulkanPipeline pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
-                    String a = pipeline.PipelineId().ToString();
-                 /*   if (FindPipelinePackageByPipelineType(pipelinePackage.PipelinePackageId, PipelineType::WireFramePipeline))
-                    {
-                        pipeline = FindRenderPipeline(pipelinePackage.PipelineMap[PipelineType::WireFramePipeline]);
-                    }*/
+                    VulkanPipeline pipeline = *renderPassLayer.Pipeline;
                     renderPass.BindRenderPassPipeline(commandBuffer, pipeline, 0);
-
                     if (!renderPassLayer.RenderPassInputs.empty()) inputTexture = renderSystem.FindRenderPassAttachment(renderPassLayer.RenderPassInputs[0]);
                     if (renderPassLayer.PreDrawCmd) renderPassLayer.PreDrawCmd(commandBuffer, renderPassLayer);
                     if (renderPassLayer.OffScreenRenderPass && renderPassLayer.DrawMeshList.empty())
@@ -485,7 +488,7 @@ const VulkanPipelinePackage& RenderSystem::FindPipelinePackage(const VkGuid& pip
     return RenderPipelinePackageMap[pipelinePackageGuid];
 }
 
-const VulkanPipeline& RenderSystem::FindRenderPipeline(const VkGuid& pipelineGuid)
+VulkanPipeline& RenderSystem::FindRenderPipeline(const VkGuid& pipelineGuid)
 {
     return RenderPipelineMap[pipelineGuid];
 }

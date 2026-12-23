@@ -14,7 +14,7 @@ void RenderSystem_Update(void* windowHandle, const float& deltaTime)
 
 void RenderSystem_Draw(VkCommandBuffer& commandBuffer, RenderPassNodeDLL* renderPassNodeListPtr, size_t renderPassNodeCount)
 {
-    if (!renderPassNodeListPtr || renderPassNodeCount == 0) return;
+  /*  if (!renderPassNodeListPtr || renderPassNodeCount == 0) return;
 
     Vector<RenderPassNode> renderPassNodes;
     renderPassNodes.reserve(renderPassNodeCount);
@@ -58,7 +58,7 @@ void RenderSystem_Draw(VkCommandBuffer& commandBuffer, RenderPassNodeDLL* render
         }
         renderPassNodes.emplace_back(std::move(dst));
     }
-    renderSystem.Draw(commandBuffer, renderPassNodes);
+    renderSystem.Draw(commandBuffer, renderPassNodes);*/
 }
 
 void RenderSystem_PresentToSwapChain(VkCommandBuffer& commandBuffer, const VkGuid* renderPassTextureGuid)

@@ -349,7 +349,7 @@ const bool TextureSystem::CubeMapTextureExists(const TextureGuid& textureGuid) c
 
 void TextureSystem::GenerateTexture(VkGuid& renderPassId, Vector<PushConstantUpdateRule>* pushConstantUpdates)
 {
-	const VulkanRenderPass renderPass = renderSystem.FindRenderPass(renderPassId);
+	VulkanRenderPass renderPass = renderSystem.FindRenderPass(renderPassId);
 	const VulkanSubPass subPass = renderPass.SubPassList().front().front();
 	if (renderPass.SubPassList().empty() || renderPass.SubPassList().front().empty())
 	{
@@ -366,11 +366,11 @@ void TextureSystem::GenerateTexture(VkGuid& renderPassId, Vector<PushConstantUpd
 
 	Vector<VulkanDrawMessage> subPassDrawList;
 	VulkanPipelinePackage pipelinePackage = renderSystem.FindPipelinePackage(subPass.PipelinePackageId);
-	const VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
+	VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
 	subPassDrawList.emplace_back(VulkanDrawMessage
 		{
 			.RenderPassGuid = renderPass.RenderPassId(),
-			.PipelinePackageGuid = subPass.PipelinePackageId,
+			.Pipeline = &pipeline,
 			.PrimitiveTopology = pipeline.PrimitiveTopology(),
 			.PushConstant = subPass.ShaderPushConstant,
 			.PushConstantUpdateRules = pushConstantUpdates == nullptr ? subPass.PushConstantUpdates : *pushConstantUpdates,
@@ -386,7 +386,7 @@ void TextureSystem::GenerateTexture(VkGuid& renderPassId, Vector<PushConstantUpd
 	{
 		RenderPassNode
 		{
-			.RenderPassGuid = renderPass.RenderPassId(),
+			.RenderPass = &renderPass,
 			.SubPassDrawMessage = { subPassDrawList },
 			.MipCount = maxMipLevelCount - 1
 		}

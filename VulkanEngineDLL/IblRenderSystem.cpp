@@ -22,7 +22,7 @@ Vector<RenderPassNode> IblRenderSystem::CreateDrawCommands(VkCommandBuffer& comm
     Vector<RenderPassNode> renderPassNodeList;
     for (auto& renderPassGuid : _renderPassDrawList)
     {
-        const VulkanRenderPass& renderPass = renderSystem.FindRenderPass(renderPassGuid);
+        VulkanRenderPass& renderPass = renderSystem.FindRenderPass(renderPassGuid);
 
         uint32 maxMipLevelCount = 1;
         Vector<Vector<VulkanDrawMessage>> vulkanDrawMessageList;
@@ -39,11 +39,11 @@ Vector<RenderPassNode> IblRenderSystem::CreateDrawCommands(VkCommandBuffer& comm
 
                 Vector<MeshDrawMessage> meshList;
                 VulkanPipelinePackage pipelinePackage = renderSystem.FindPipelinePackage(subPass.PipelinePackageId);
-                const VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
+                VulkanPipeline& pipeline = renderSystem.FindRenderPipeline(pipelinePackage.PipelineMap[PipelineTypeEnum::DefaultPipeline]);
                 vulkanSubPassMessageList.emplace_back(VulkanDrawMessage
                     {
                         .RenderPassGuid = renderPassGuid,
-                        .PipelinePackageGuid = subPass.PipelinePackageId,
+                        .Pipeline = &pipeline,
                         .PrimitiveTopology = pipeline.PrimitiveTopology(),
                         .PushConstant = subPass.ShaderPushConstant,
                         .DrawMeshList = MeshTypeEnum::kMesh_StaticMesh && renderPass.RenderAsCubemap() ? meshSystem.DrawMesh("__SkyBoxMesh__", false) : meshSystem.DrawMesh(subPass.MeshType, false),
@@ -59,7 +59,7 @@ Vector<RenderPassNode> IblRenderSystem::CreateDrawCommands(VkCommandBuffer& comm
         }
         renderPassNodeList.emplace_back(RenderPassNode
             {
-               .RenderPassGuid = renderPassGuid,
+               .RenderPass = &renderPass,
                .SubPassDrawMessage = vulkanDrawMessageList,
                .MipCount = maxMipLevelCount
             });

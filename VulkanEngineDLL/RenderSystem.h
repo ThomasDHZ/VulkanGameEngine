@@ -13,10 +13,19 @@ struct VulkanBindVertexBuffer
     VkBuffer vertexBuffer = VK_NULL_HANDLE;
 };
 
+struct GpuMemoryPoolCachePtrs
+{
+    const VulkanBuffer* SceneDataBufferPtr = nullptr;
+    const VulkanBuffer* MeshPropertiesBufferPtr = nullptr;
+    const VulkanBuffer* MaterialPropertiesBufferPtr = nullptr;
+    const VulkanBuffer* DirectionalLightPropertiesBufferPtr = nullptr;
+    const VulkanBuffer* PointLightPropertiesBufferPtr = nullptr;
+};
+
 struct VulkanDrawMessage
 {
     VkGuid                            RenderPassGuid;
-    VkGuid                            PipelinePackageGuid;
+    VulkanPipeline*                   Pipeline;
     VkPrimitiveTopology               PrimitiveTopology;
     std::optional<String>             PushConstant;
     Vector<PushConstantUpdateRule>    PushConstantUpdateRules;
@@ -36,7 +45,7 @@ struct VulkanDrawMessage
 
 struct RenderPassNode
 {
-    VkGuid                                                        RenderPassGuid;
+    VulkanRenderPass*                                             RenderPass = nullptr;
     Vector<Vector<VulkanDrawMessage>>                             SubPassDrawMessage;
     std::function<void(VkCommandBuffer, RenderPassNode&)>         PreRenderPassCmd;
     std::function<void(VkCommandBuffer, RenderPassNode&)>         PostRenderPassCmd;
@@ -61,13 +70,14 @@ private:
     UnorderedMap<VkGuid, VulkanPipelinePackage>             RenderPipelinePackageMap;
     UnorderedMap<VkGuid, VulkanPipeline>                    RenderPipelineMap;
     UnorderedMap<VkGuid, Vector<Texture>>                   RenderAttachmentMap;
-
+    GpuMemoryPoolCachePtrs                                  GpuBufferCache;
     VkGuid                                                  LoadPipeline(RenderPassLoader& renderPassLoader, VulkanPipelineLoader& pipelineLoader, std::optional<MemoryPoolLoader> memoryPoolLoader = std::nullopt);
 
 public:
     bool                                                    WireFrameFlag = false;
     bool                                                    UsingImGui = false;
 
+    void                                                    StartUp();
     RenderPassGuid                                          LoadRenderPass(const String& jsonPath, std::optional<MemoryPoolLoader> memoryPoolLoader = std::nullopt);
     RenderPassGuid                                          LoadRenderPass(RenderPassLoader& renderPassLoader, std::optional<MemoryPoolLoader> memoryPoolLoader = std::nullopt);
     void                                                    Update(void* windowHandle, const float& deltaTime);
@@ -81,7 +91,7 @@ public:
 
     VulkanRenderPass&                                       FindRenderPass(const RenderPassGuid& renderPassGuid);
     const VulkanPipelinePackage&                            FindPipelinePackage(const VkGuid& pipelinePackageGuid);
-    const VulkanPipeline&                                   FindRenderPipeline(const VkGuid& pipelineGuid);
+    VulkanPipeline&                                   FindRenderPipeline(const VkGuid& pipelineGuid);
     Texture&                                                FindRenderPassAttachment(const TextureGuid& textureGuid);
     Vector<Texture>&                                        FindRenderPassAttachmentList(const RenderPassGuid& renderPassGuid);
 
