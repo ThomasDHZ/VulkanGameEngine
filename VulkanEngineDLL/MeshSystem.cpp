@@ -7,6 +7,7 @@
 #include "SpriteSystem.h"
 #include "LevelSystem.h"
 #include <Bone.h>
+#include "GltfLoaderSystem.h"
 
 MeshSystem& meshSystem = MeshSystem::Get();
 
@@ -31,12 +32,34 @@ void MeshSystem::CreateMeshPropertiesMemoryPool(MeshPropertiesTypeId meshPropert
 	MeshPropertiesBufferLookup[meshPropertiesType] = memoryPoolSystem.AddMemoryPool(sizeOfMeshProperties, meshPropertiesStartCapacity, sizeof(GpuMemoryPoolHeader), compactMemoryPool);
 }
 
+uint32 MeshSystem::GetNextNodeId()
+{
+	if (!FreeNodeIds.empty())
+	{
+		uint32 id = FreeNodeIds.back();
+		FreeNodeIds.pop_back();
+		return id;
+	}
+	return NodeList.size();
+}
+
 uint32 MeshSystem::GetNextMeshId()
 {
 	if (!FreeMeshIds.empty())
 	{
 		uint32 id = FreeMeshIds.back();
 		FreeMeshIds.pop_back();
+		return id;
+	}
+	return MeshList.size();
+}
+
+uint32 MeshSystem::GetNextModelId()
+{
+	if (!FreeModelIds.empty())
+	{
+		uint32 id = FreeModelIds.back();
+		FreeModelIds.pop_back();
 		return id;
 	}
 	return MeshList.size();
@@ -138,6 +161,30 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 			.MeshLayer = meshLayer
 		});
 	return meshId;
+}
+
+uint MeshSystem::CreateModel(const char* filename)
+{
+	uint32 id = gltfLoaderSystem.LoadModel("Models//TestAnimModel//model.glb");
+	//const tg3_model* gltfModel = gltfLoaderSystem.GetModel(id);
+
+	//ModelList.emplace_back(Model
+	//{
+	//	.ModelId = GetNextModelId(),
+	//	.CurrentAnimationId = 0,
+	//});
+
+	//for (auto node : Span(gltfModel->nodes, gltfModel->nodes_count))
+	//{
+	//	NodeIdMap[] = Node
+	//	{
+	//		.NodeId = GetNextNodeId(),
+	//		.ParentNodeId = NodeIdMap[]
+	//		.NodeName = String(node.name),
+	//	}
+	//	node.translation
+	//}
+	return uint();
 }
 
 uint MeshSystem::CreateSpriteMesh()
@@ -414,6 +461,15 @@ void MeshSystem::Destroy()
 	MeshAssetDataList.clear();
 	MeshList.clear();
 	FreeMeshIds.clear();
+}
+Node& MeshSystem::FindNode(const uint32 nodeId)
+{
+	return NodeList[nodeId];
+}
+
+Node& MeshSystem::FindNode(const uint32 modelId, const uint32 nodeId)
+{
+	return NodeList[ModelList[modelId].NodeIdMap[nodeId]];
 }
 
 const Mesh& MeshSystem::FindMesh(const uint& meshId)

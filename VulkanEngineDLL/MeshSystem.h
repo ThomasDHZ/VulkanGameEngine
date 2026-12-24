@@ -64,7 +64,10 @@ struct Node
 	uint32		   NodeId = UINT32_MAX;
 	uint32		   ParentNodeId = UINT32_MAX;
 	String		   NodeName;
-	mat4		   NodeTransform = mat4(1.0f);
+	uint32         MeshId = UINT32_MAX;
+	vec3           Position = vec3(0.0f);
+	Quaternion     Rotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+	vec3           Scale = vec3(0.0f);
 	Vector<uint32> ChildNodeList;
 };
 
@@ -90,14 +93,17 @@ typedef uint32 NodeIdKey;
 typedef uint32 AnimationIdKey;
 struct Model
 {
+	uint32								 ModelId = UINT32_MAX;
 	AnimationIdKey						 CurrentAnimationId = 0;
 	UnorderedMap<NodeIdKey, uint32>		 NodeIdMap;
 	UnorderedMap<AnimationIdKey, uint32> Animations;
+	uint32								 RootNodeId = UINT32_MAX;
 	uint32								 BoneCount = UINT32_MAX;
 	uint32								 BoneStartIndex = UINT32_MAX;
 	float								 AnimationTime = 0.0f;
 	float								 AnimationPlaySpeed = 1.0f;
 	bool								 PlayAnimationFlag = false;
+	mat4								 ModelTransform = mat4(1.0f);
 //	const tg3_accessor* accessors;      uint32_t accessors_count;
 //	const tg3_animation* animations;     uint32_t animations_count;
 //	const tg3_material* materials;      uint32_t materials_count;
@@ -164,7 +170,9 @@ private:
 	static constexpr size_t							BoneCapacity = 4096u;
 
 	uint32											IndexBufferMemoryPoolId = UINT32_MAX;
+	Vector<uint32>									FreeNodeIds;
 	Vector<uint32>									FreeMeshIds;
+	Vector<uint32>									FreeModelIds;
 	UnorderedMap<uint64, uint32>					MeshAssetLookup;
 	UnorderedMap<VertexTypeId, uint32>				MeshVertexBufferLookup;
 	UnorderedMap<VertexExtPropertiesTypeId, uint32> VertexExtPropertiesMemoryPoolLookUp;
@@ -173,10 +181,13 @@ private:
 	Vector<Mesh>									MeshList;
 	Vector<Node>									NodeList;
 
+	uint32											GetNextNodeId();
 	uint32											GetNextMeshId();
+	uint32											GetNextModelId();
 	uint64											HashAssetKey(std::string_view key);
 
 public:
+	Vector<Model>									ModelList;
 	uint32											BoneBufferMemoryPoolId = UINT32_MAX;
 	uint32											VertexMemoryPoolId = UINT32_MAX;
 	uint32											MeshMemoryPoolId = UINT32_MAX;
@@ -187,6 +198,7 @@ public:
 	void											CreateMeshPropertiesMemoryPool(MeshPropertiesTypeId meshPropertiesType, size_t sizeOfVertex, uint32 vertexStartCapacity, bool compactMemoryPool);
 	uint											CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
 	uint											CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayout& vertexData, Vector<uint32>& indexList, int meshLayer, DrawFlagBits meshDrawFlags, VkGuid materialId = VkGuid());
+	uint											CreateModel(const char* filename);
 	uint											CreateSpriteMesh();
 	uint											CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec3& color);
 	uint											CreateLineMesh2D(const vec2& startPoint, const vec2& endPoint, const vec4& color);
@@ -205,7 +217,8 @@ public:
 	void											Update(const float& deltaTime);
 	void											Destroy(uint meshId);
 	void											Destroy();
-
+	Node&											FindNode(const uint32 nodeId);
+	Node&											FindNode(const uint32 modelId, const uint32 nodeId);
 	const Mesh&										FindMesh(const uint& meshId);
 	MeshAssetData&									FindMeshAssetData(const uint64& meshAssetId);
 	Mesh&											GetMesh(const uint& listIndex) { return MeshList[listIndex]; }

@@ -19,8 +19,14 @@ private:
 
 	Vector<Animation3d> Animation3dList;
 
+	void	   UpdateSkeleton(Model& model, Node& node, float deltaTime, const mat4& parentMatrix = glm::mat4(1.0f));
+	vec3	   InterpolatePosition(Model& model, Bone& bone, Animation3d& animation3d);
+	Quaternion InterpolateRotation(Model& model, Bone& bone, Animation3d& animation3d);
+	vec3	   InterpolateScaling(Model& model, Bone& bone, Animation3d& animation3d);
+
 public:
-	vec3 InterpolatePosition(Model& model);
+	
+	void Update(float deltaTime);
 };
 
 ENGINE_DLL_EXPORT extern  AnimationSystem& animationSystem;

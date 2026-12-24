@@ -21,8 +21,6 @@ void LevelSystem::LoadLevel(const char* levelPath)
     PerspectiveCamera = std::make_shared<Camera>(Camera_PerspectiveCamera(vec2((float)vulkan.RenderPassResolution().x, (float)vulkan.RenderPassResolution().y), vec3(0.0f, 0.0f, 0.0f)));
 
     nlohmann::json json = fileSystem.LoadJsonFile(levelPath);
-    
-    gltfLoaderSystem.LoadModel("Models//TestAnimModel//model.glb");
 
     LoadSkyBox(json["SkyBox"]);
     LoadMaterials(json["Materials"]);
