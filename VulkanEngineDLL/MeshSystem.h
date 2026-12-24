@@ -11,6 +11,7 @@
 #include <VulkanMesh.h>
 #include "Vertex.h"
 #include <Animation3d.h>
+#include <Bone.h>
 
 //#include <GltfLoaderSystem.h>
 
@@ -89,11 +90,13 @@ typedef uint32 NodeIdKey;
 typedef uint32 AnimationIdKey;
 struct Model
 {
-	AnimationIdKey						 CurrentAnimation = 0;
-	float								 AnimationTime = 0.0f;
-	float								 AnimationPlaySpeed = 1.0f;
+	AnimationIdKey						 CurrentAnimationId = 0;
 	UnorderedMap<NodeIdKey, uint32>		 NodeIdMap;
 	UnorderedMap<AnimationIdKey, uint32> Animations;
+	uint32								 BoneCount = UINT32_MAX;
+	uint32								 BoneStartIndex = UINT32_MAX;
+	float								 AnimationTime = 0.0f;
+	float								 AnimationPlaySpeed = 1.0f;
 	bool								 PlayAnimationFlag = false;
 //	const tg3_accessor* accessors;      uint32_t accessors_count;
 //	const tg3_animation* animations;     uint32_t animations_count;
@@ -121,10 +124,8 @@ struct MeshAssetData
 	uint32					  InstanceBufferId			  = UINT32_MAX;
 	uint32					  VertexExtPropertiesBufferId = UINT32_MAX;
 	uint32					  MeshProperitesBufferId	  = UINT32_MAX;
-	uint32					  BoneWeightBufferId		  = UINT32_MAX;
 	uint32					  VertexCount				  = UINT32_MAX;
 	uint32					  IndexCount				  = UINT32_MAX;
-	uint32					  BoneCount					  = UINT32_MAX;
 	uint32					  SizeofVertex				  = UINT32_MAX;
 	uint32					  SizeofVertexProperties	  = UINT32_MAX;
 	MeshTypeEnum			  MeshType					  = kMesh_Undefined;
@@ -160,6 +161,7 @@ private:
 	static constexpr size_t							Line3dCapacity = 16u;
 	static constexpr size_t							PointVertexCapacity = 4096u;
 	static constexpr size_t							IndexCapacity = 32768u;
+	static constexpr size_t							BoneCapacity = 4096u;
 
 	uint32											IndexBufferMemoryPoolId = UINT32_MAX;
 	Vector<uint32>									FreeMeshIds;
@@ -175,8 +177,10 @@ private:
 	uint64											HashAssetKey(std::string_view key);
 
 public:
+	uint32											BoneBufferMemoryPoolId = UINT32_MAX;
 	uint32											VertexMemoryPoolId = UINT32_MAX;
 	uint32											MeshMemoryPoolId = UINT32_MAX;
+
 	void											StartUp();
 	void											CreateVertexLayoutMemoryPool(VertexTypeId vertexType, size_t sizeOfVertex, uint32 vertexStartCapacity, bool compactMemoryPool);
 	void											CreateVertexExtPropertiesMemoryPool(VertexExtPropertiesTypeId vertexExtPropertiesType, size_t sizeOfMeshProperties, uint32 meshPropertiesStartCapacity, bool compactMemoryPool);

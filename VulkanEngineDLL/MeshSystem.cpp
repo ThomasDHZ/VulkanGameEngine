@@ -6,12 +6,14 @@
 #include "GameObjectSystem.h"
 #include "SpriteSystem.h"
 #include "LevelSystem.h"
+#include <Bone.h>
 
 MeshSystem& meshSystem = MeshSystem::Get();
 
 void MeshSystem::StartUp()
 {
-	IndexBufferMemoryPoolId									   = memoryPoolSystem.AddMemoryPool(sizeof(uint32),				  IndexCapacity, true);
+	BoneBufferMemoryPoolId	= memoryPoolSystem.AddMemoryPool(sizeof(Bone),	 BoneCapacity, true);
+	IndexBufferMemoryPoolId = memoryPoolSystem.AddMemoryPool(sizeof(uint32), IndexCapacity, true);
 }
 
 void MeshSystem::CreateVertexLayoutMemoryPool(VertexTypeId vertexType, size_t sizeOfVertex, uint32 vertexStartCapacity, bool compactMemoryPool)

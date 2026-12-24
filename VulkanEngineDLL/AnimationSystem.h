@@ -2,6 +2,7 @@
 #include "DLL.h"
 #include <Platform.h>
 #include <Animation3d.h>
+#include "MeshSystem.h"
 
 class ENGINE_DLL_EXPORT AnimationSystem
 {
@@ -19,7 +20,7 @@ private:
 	Vector<Animation3d> Animation3dList;
 
 public:
-	vec3 InterpolatePosition();
+	vec3 InterpolatePosition(Model& model);
 };
 
 ENGINE_DLL_EXPORT extern  AnimationSystem& animationSystem;

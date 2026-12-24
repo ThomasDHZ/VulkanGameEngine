@@ -344,12 +344,12 @@ void RenderSystem::BindPushConstants(VkCommandBuffer& commandBuffer, VulkanDrawM
             .MipLevel = mip,
             .MipCount = mipCount,
             .LevelHeightScale = levelSystem.HeightScale,
-            .SceneDataBufferPtr = bufferSystem.FindVulkanBuffer(memoryPoolSystem.SceneDataBufferIndex).GpuBufferPtr(),
+            .SceneDataBufferPtr = GpuBufferCache.SceneDataBufferPtr->GpuBufferPtr(),
             .VertexExtPropertiesBufferPtr = drawMessage.DrawMeshList.empty() ? 0 : memoryPoolSystem.FindMemoryPool(assetData.VertexExtPropertiesBufferId).MemoryPoolBufferData().GpuBufferPtr(),
-            .MeshPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(meshSystem.MeshMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
-            .MaterialPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(materialSystem.MaterialMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
-            .DirectionalLightPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(lightSystem.DirectionalLightMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
-            .PointLightPropertiesBufferPtr = memoryPoolSystem.FindMemoryPool(lightSystem.PointLightMemoryPoolId).MemoryPoolBufferData().GpuBufferPtr(),
+            .MeshPropertiesBufferPtr = GpuBufferCache.MeshPropertiesBufferPtr->GpuBufferPtr(),
+            .MaterialPropertiesBufferPtr = GpuBufferCache.MaterialPropertiesBufferPtr->GpuBufferPtr(),
+            .DirectionalLightPropertiesBufferPtr = GpuBufferCache.DirectionalLightPropertiesBufferPtr->GpuBufferPtr(),
+            .PointLightPropertiesBufferPtr = GpuBufferCache.PointLightPropertiesBufferPtr->GpuBufferPtr(),
             .RenderPassResolution = renderPass.RenderPassResolution(),
             .PushConstantUpdateRules = drawMessage.PushConstantUpdateRules
         };

@@ -66,11 +66,12 @@ private:
     RenderSystem(RenderSystem&&) = delete;
     RenderSystem& operator=(RenderSystem&&) = delete;
 
+    GpuMemoryPoolCachePtrs                                  GpuBufferCache;
     UnorderedMap<VkGuid, VulkanRenderPass>                  RenderPassMap;
     UnorderedMap<VkGuid, VulkanPipelinePackage>             RenderPipelinePackageMap;
     UnorderedMap<VkGuid, VulkanPipeline>                    RenderPipelineMap;
     UnorderedMap<VkGuid, Vector<Texture>>                   RenderAttachmentMap;
-    GpuMemoryPoolCachePtrs                                  GpuBufferCache;
+
     VkGuid                                                  LoadPipeline(RenderPassLoader& renderPassLoader, VulkanPipelineLoader& pipelineLoader, std::optional<MemoryPoolLoader> memoryPoolLoader = std::nullopt);
 
 public:
