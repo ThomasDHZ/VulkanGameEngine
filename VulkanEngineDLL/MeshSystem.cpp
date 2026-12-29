@@ -100,13 +100,10 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 	MeshList.emplace_back(Mesh
 		{
 			.MeshId = meshId,
-			.SharedAssetId = meshHash,
+			.MeshSharedAssetId = meshHash,
 			.VertexMemoryPoolIndex = meshType == MeshTypeEnum::kMesh_InstanceMesh ? UINT32_MAX : memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[vertexData.VertexLayoutType]).AllocateObjectBlock(vertexData.VertexData, vertexData.SizeOfVertex, (uint32)vertexData.VertexCount),
 			.IndiceMemoryPoolIndex = UINT32_MAX,
 			.MeshPropertiesIndex = static_cast<uint32>(meshPropertiesIndex),
-			.Position = vec3(0.0f),
-			.Rotation = vec3(0.0f),
-			.Scale = vec3(1.0f),
 			.MaterialId = materialId,
 			.MeshLayer = meshLayer
 		});
@@ -150,13 +147,10 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 	MeshList.emplace_back(Mesh
 		{
 			.MeshId = meshId,
-			.SharedAssetId = meshHash,
+			.MeshSharedAssetId = meshHash,
 			.VertexMemoryPoolIndex = meshType == MeshTypeEnum::kMesh_InstanceMesh ? UINT32_MAX : memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[vertexData.VertexLayoutType]).AllocateObjectBlock(vertexData.VertexData, vertexData.SizeOfVertex, (uint32)vertexData.VertexCount),
 			.IndiceMemoryPoolIndex = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).AllocateObjectBlock(indexList.data(), sizeof(uint32), indexList.size()),
 			.MeshPropertiesIndex = static_cast<uint32>(objectIndex),
-			.Position = vec3(0.0f),
-			.Rotation = vec3(0.0f),
-			.Scale = vec3(1.0f),
 			.MaterialId = materialId,
 			.MeshLayer = meshLayer
 		});
@@ -165,9 +159,14 @@ uint MeshSystem::CreateMesh(const String& key, MeshTypeEnum meshType, VertexLayo
 
 uint MeshSystem::CreateModel(const char* filename)
 {
-	uint32 id = gltfLoaderSystem.LoadModel("Models//TestAnimModel//model.glb");
-	//const tg3_model* gltfModel = gltfLoaderSystem.GetModel(id);
-
+	GltfModelId modelId = gltfLoaderSystem.LoadModel("Models//TestAnimModel//model.glb");
+	//GltfSceneId sceneId = gltfLoaderSystem.LoadScene(modelId);
+	//const tg3_model* gltfModel = gltfLoaderSystem.GetModel(modelId);
+	//const tg3_scene* gltfScene = gltfLoaderSystem.GetScene(sceneId);
+	//for (auto x = 0; x < gltfScene->nodes_count; x++)
+	//{
+	//	gltfLoaderSystem.LoadNode(modelId, &gltfModel->nodes[gltfScene->nodes[x]], nullptr, (GltfNodeId)gltfScene->nodes[x]);
+	//}
 	//ModelList.emplace_back(Model
 	//{
 	//	.ModelId = GetNextModelId(),
@@ -403,23 +402,23 @@ void MeshSystem::Update(const float& deltaTime)
 	for (size_t x = 0; x < MeshList.size(); ++x)
 	{
 		Mesh& mesh = MeshList[x];
-		if (mesh.MeshId == UINT32_MAX) continue;
-		if (!mesh.IsTransformDirty && !mesh.IsMaterialDirty) continue;
+		//if (mesh.MeshId == UINT32_MAX) continue;
+		//if (!mesh.IsTransformDirty && !mesh.IsMaterialDirty) continue;
 
 		bool changed = false;
 		MeshPropertiesStruct& properties = memoryPoolSystem.FindMemoryPool(MeshMemoryPoolId).UpdateMemoryPoolObject<MeshPropertiesStruct>(mesh.MeshPropertiesIndex);
-		if (mesh.IsTransformDirty)
-		{
-			glm::mat4 model(1.0f);
-			model = glm::translate(model, mesh.Position);
-			model = glm::rotate(model, glm::radians(mesh.Rotation.x), glm::vec3(1, 0, 0));
-			model = glm::rotate(model, glm::radians(mesh.Rotation.y), glm::vec3(0, 1, 0));
-			model = glm::rotate(model, glm::radians(mesh.Rotation.z), glm::vec3(0, 0, 1));
-			model = glm::scale(model, mesh.Scale);
+		//if (mesh.IsTransformDirty)
+		//{
+		//	glm::mat4 model(1.0f);
+		//	model = glm::translate(model, mesh.Position);
+		//	model = glm::rotate(model, glm::radians(mesh.Rotation.x), glm::vec3(1, 0, 0));
+		//	model = glm::rotate(model, glm::radians(mesh.Rotation.y), glm::vec3(0, 1, 0));
+		//	model = glm::rotate(model, glm::radians(mesh.Rotation.z), glm::vec3(0, 0, 1));
+		//	model = glm::scale(model, mesh.Scale);
 
-			properties.MeshTransform = model;
-			mesh.IsTransformDirty = false;
-		}
+		//	properties.MeshTransform = model;
+		//	mesh.IsTransformDirty = false;
+		//}
 		properties.MeshLayerIndex = mesh.MeshLayer;
 		if (mesh.IsMaterialDirty)
 		{
@@ -483,7 +482,7 @@ const Vector<Mesh> MeshSystem::FindMeshByMeshKey(const String& meshKey)
 	uint64 sharedAssetId = HashAssetKey(meshKey);
 	for (const auto& mesh : MeshList)
 	{
-		if (sharedAssetId == mesh.SharedAssetId)
+		if (sharedAssetId == mesh.MeshSharedAssetId)
 		{
 			result.emplace_back(mesh);
 		}
@@ -496,7 +495,7 @@ const Vector<Mesh> MeshSystem::FindMeshByMeshType(MeshTypeEnum meshType)
 	Vector<Mesh> result;
 	for (const auto& mesh : MeshList)
 	{
-		const MeshAssetData& meshAsset = FindMeshAssetData(mesh.SharedAssetId);
+		const MeshAssetData& meshAsset = FindMeshAssetData(mesh.MeshSharedAssetId);
 		if (meshAsset.MeshType == meshType && mesh.MeshId != UINT32_MAX)
 		{
 			result.emplace_back(mesh);
@@ -518,14 +517,14 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(const String& meshKey, bool a
 			if ((material.FeatureMask & kMaterialFeature_UsingAlpha) != alphaPass) continue;
 		}
 
-		const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(mesh.SharedAssetId);
+		const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(mesh.MeshSharedAssetId);
 		meshDrawMessageList.emplace_back(MeshDrawMessage
 			{
 				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
 				.VertexExtBuffer = meshAsset.VertexExtPropertiesBufferId == UINT32_MAX ? nullptr : memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).MemoryPoolBufferData().Buffer(),
 				.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 				.InstanceBuffer = nullptr,
-				.MeshAssetId = mesh.SharedAssetId,
+				.MeshAssetId = mesh.MeshSharedAssetId,
 				.VertexBufferBinding = 0,
 				.MeshPropertiesIndex = mesh.MeshPropertiesIndex,
 				.SizeOfVertex = meshAsset.SizeofVertex,
@@ -553,14 +552,14 @@ const Vector<MeshDrawMessage> MeshSystem::DrawMesh(MeshTypeEnum meshType, bool a
 			if ((material.FeatureMask & kMaterialFeature_UsingAlpha) != alphaPass) continue;
 		}
 
-		const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(mesh.SharedAssetId);
+		const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(mesh.MeshSharedAssetId);
 		meshDrawMessageList.emplace_back(MeshDrawMessage
 			{
 				.VertexBuffer = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).MemoryPoolBufferData().Buffer(),
 				.VertexExtBuffer = meshAsset.VertexExtPropertiesBufferId == UINT32_MAX ? nullptr : memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).MemoryPoolBufferData().Buffer(),
 				.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 				.InstanceBuffer = nullptr,
-				.MeshAssetId = mesh.SharedAssetId,
+				.MeshAssetId = mesh.MeshSharedAssetId,
 				.VertexBufferBinding = 0,
 				.MeshPropertiesIndex = mesh.MeshPropertiesIndex,
 				.SizeOfVertex = meshAsset.SizeofVertex,
@@ -583,7 +582,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshI
 	//const uint32 count = alphaPass ? memoryPoolSystem.MemoryPoolSubBufferInfo(kSpriteInstanceBuffer).ActiveCount - firstAlpha : memoryPoolSystem.MemoryPoolSubBufferInfo(kSpriteInstanceBuffer).ActiveCount;
 
 	const Mesh& spriteMesh = meshSystem.FindMesh(instanceMeshId);
-	const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(spriteMesh.SharedAssetId);
+	const MeshAssetData& meshAsset = meshSystem.FindMeshAssetData(spriteMesh.MeshSharedAssetId);
 	const MemoryPool& instanceMemoryPool = memoryPoolSystem.FindMemoryPool(instanceMemoryPoolId);
 	const VulkanBuffer& instanceBuffer = instanceMemoryPool.MemoryPoolBufferData();
 
@@ -594,7 +593,7 @@ const Vector<MeshDrawMessage> MeshSystem::DrawInstancedMesh(uint32 instanceMeshI
 			.VertexExtBuffer = meshAsset.VertexExtPropertiesBufferId == UINT32_MAX ? nullptr : memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).MemoryPoolBufferData().Buffer(),
 			.IndexBuffer = memoryPoolSystem.FindMemoryPool(IndexBufferMemoryPoolId).MemoryPoolBufferData().Buffer(),
 			.InstanceBuffer = nullptr,
-			.MeshAssetId = spriteMesh.SharedAssetId,
+			.MeshAssetId = spriteMesh.MeshSharedAssetId,
 			.VertexBufferBinding = 0,
 			.MeshPropertiesIndex = spriteMesh.MeshPropertiesIndex,
 			.SizeOfVertex = meshAsset.SizeofVertex,
@@ -618,7 +617,7 @@ MeshAssetData& MeshSystem::FindMeshAssetData(const uint64& meshAssetId)
 void* MeshSystem::GetVertexData(const uint& meshId, size_t& returnVertexCount)
 {
 	const Mesh& mesh = FindMesh(meshId);
-	const MeshAssetData& meshAsset = FindMeshAssetData(mesh.SharedAssetId);
+	const MeshAssetData& meshAsset = FindMeshAssetData(mesh.MeshSharedAssetId);
 
 	void* memoryPoolBasePtr = memoryPoolSystem.FindMemoryPool(MeshVertexBufferLookup[meshAsset.MeshVertexType]).RawMemoryPoolData(returnVertexCount);
 	return static_cast<byte*>(memoryPoolBasePtr) + mesh.VertexMemoryPoolIndex * meshAsset.SizeofVertex;
@@ -627,7 +626,7 @@ void* MeshSystem::GetVertexData(const uint& meshId, size_t& returnVertexCount)
 void* MeshSystem::GetVertexPropertiesData(const uint& meshId, size_t& returnVertexCount)
 {
 	const Mesh& mesh = FindMesh(meshId);
-	const MeshAssetData& meshAsset = FindMeshAssetData(mesh.SharedAssetId);
+	const MeshAssetData& meshAsset = FindMeshAssetData(mesh.MeshSharedAssetId);
 	
 	void* memoryPoolBasePtr = memoryPoolSystem.FindMemoryPool(meshAsset.VertexExtPropertiesBufferId).RawMemoryPoolData(returnVertexCount);
 	return static_cast<byte*>(memoryPoolBasePtr) + mesh.VertexMemoryPoolIndex * meshAsset.SizeofVertexProperties;
@@ -637,3 +636,41 @@ uint64 MeshSystem::HashAssetKey(std::string_view key)
 {
 	return XXH64(key.data(), key.size(), 0);
 }
+
+//void MeshSystem::UpdateGameObjectTransform(Transform2DComponent* transform)
+//{
+//
+//}
+//
+//void MeshSystem::UpdateGameObjectTransform(Transform2DComponent* transform)
+//{
+//
+//}
+//
+//void MeshSystem::UpdateModelTransform(Model* model, const mat4& parentMatrix)
+//{
+//	model->ModelTransformMatrix = glm::mat4(1.0f);
+//	model->ModelTransformMatrix = glm::translate(model->ModelTransformMatrix, model->Position);
+//	model->ModelTransformMatrix = glm::rotate(model->ModelTransformMatrix, glm::radians(model->Rotation.x), vec3(1.0f, 0.0f, 0.0f));
+//	model->ModelTransformMatrix = glm::rotate(model->ModelTransformMatrix, glm::radians(model->Rotation.y), vec3(0.0f, 1.0f, 0.0f));
+//	model->ModelTransformMatrix = glm::rotate(model->ModelTransformMatrix, glm::radians(model->Rotation.z), vec3(0.0f, 0.0f, 1.0f));
+//	model->ModelTransformMatrix = glm::scale(model->ModelTransformMatrix, model->Scale);
+//	
+//	mat4 globalTransform = parentMatrix * model->ModelTransformMatrix;
+//	UpdateNodeTransform(&NodeList[model->RootNodeId], globalTransform);
+//}
+//
+//void MeshSystem::UpdateNodeTransform(Node* node, const mat4& parentMatrix) 
+//{
+//	node->NodeMatrix = glm::translate(glm::mat4(1.0f), node->Position);
+//	node->NodeMatrix = glm::rotate(node->NodeMatrix, glm::radians(node->Rotation.x), vec3(1.0f, 0.0f, 0.0f));
+//	node->NodeMatrix = glm::rotate(node->NodeMatrix, glm::radians(node->Rotation.y), vec3(0.0f, 1.0f, 0.0f));
+//	node->NodeMatrix = glm::rotate(node->NodeMatrix, glm::radians(node->Rotation.z), vec3(0.0f, 0.0f, 1.0f));
+//	node->NodeMatrix = glm::scale(node->NodeMatrix, node->Scale);
+//
+//	mat4 globalTransform = parentMatrix * node->NodeMatrix;
+//	for (auto& child : node->ChildNodeList) 
+//	{
+//		UpdateNodeTransform(&NodeList[child], globalTransform);
+//	}
+//}

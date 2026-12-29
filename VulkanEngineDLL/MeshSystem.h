@@ -48,6 +48,14 @@ struct alignas(4) MeshBufferHeader
 	uint MeshSize;
 };
 
+struct Transform 
+{
+	vec3	   Translation = vec3(0.0f);
+	Quaternion Rotation;
+	vec3	   Scale	   = vec3(1.0f);
+	mat4	   WorldMatrix = mat4(1.0f);
+};
+
 struct VertexLayout
 {
 	VertexTypeId			  VertexLayoutType			  = 0;
@@ -61,32 +69,10 @@ struct VertexLayout
 
 struct Node
 {
-	uint32		   NodeId = UINT32_MAX;
-	uint32		   ParentNodeId = UINT32_MAX;
 	String		   NodeName;
-	uint32         MeshId = UINT32_MAX;
-	vec3           Position = vec3(0.0f);
-	Quaternion     Rotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
-	vec3           Scale = vec3(0.0f);
-	Vector<uint32> ChildNodeList;
-};
-
-struct Mesh
-{
-	uint32					  MeshId					  = UINT32_MAX;
-	uint32					  ParentGameObjectId		  = UINT32_MAX;
-	uint64					  SharedAssetId				  = UINT64_MAX;
-	uint32					  VertexMemoryPoolIndex		  = UINT32_MAX;
-	uint32					  IndiceMemoryPoolIndex		  = UINT32_MAX;
-	uint32					  InstanceMemoryPoolIndex	  = UINT32_MAX;
-	uint32					  MeshPropertiesIndex		  = UINT32_MAX;
-	vec3					  Position					  = vec3(0.0f);
-	vec3					  Rotation					  = vec3(0.0f);
-	vec3					  Scale						  = vec3(1.0f);
-	VkGuid					  MaterialId;
-	int						  MeshLayer;
-	bool					  IsTransformDirty			  = true;
-	bool					  IsMaterialDirty			  = true;
+	uint32		   ParentIndex = UINT32_MAX;
+	uint32		   MeshIndex = UINT32_MAX;
+	Transform	   NodeTransform;
 };
 
 typedef uint32 NodeIdKey;
@@ -94,32 +80,36 @@ typedef uint32 AnimationIdKey;
 struct Model
 {
 	uint32								 ModelId = UINT32_MAX;
-	AnimationIdKey						 CurrentAnimationId = 0;
-	UnorderedMap<NodeIdKey, uint32>		 NodeIdMap;
-	UnorderedMap<AnimationIdKey, uint32> Animations;
 	uint32								 RootNodeId = UINT32_MAX;
-	uint32								 BoneCount = UINT32_MAX;
-	uint32								 BoneStartIndex = UINT32_MAX;
-	float								 AnimationTime = 0.0f;
-	float								 AnimationPlaySpeed = 1.0f;
-	bool								 PlayAnimationFlag = false;
-	mat4								 ModelTransform = mat4(1.0f);
-//	const tg3_accessor* accessors;      uint32_t accessors_count;
-//	const tg3_animation* animations;     uint32_t animations_count;
-//	const tg3_material* materials;      uint32_t materials_count;
-//	const tg3_mesh* meshes;         uint32_t meshes_count;
-//	const tg3_node* nodes;          uint32_t nodes_count;
-//	const tg3_texture* textures;       uint32_t textures_count;
-//	const tg3_image* images;         uint32_t images_count;
-//	const tg3_skin* skins;          uint32_t skins_count;
-//	const tg3_sampler* samplers;       uint32_t samplers_count;
-//	const tg3_camera* cameras;        uint32_t cameras_count;
-//	const tg3_scene* scenes;         uint32_t scenes_count;
-//	const tg3_light* lights;         uint32_t lights_count;
-//	const tg3_audio_emitter* audio_emitters; uint32_t audio_emitters_count;
-//	const tg3_audio_source* audio_sources;  uint32_t audio_sources_count;
-//	const tg3_file* files;          uint32_t files_count;
-//	const int32_t* thumbnails;     uint32_t thumbnails_count;
+	UnorderedMap<NodeIdKey, uint32>		 NodeIdMap;
+};
+
+struct Mesh
+{
+	uint32					  MeshId					  = UINT32_MAX;
+	uint64					  MeshSharedAssetId			  = UINT64_MAX;
+	uint32					  VertexMemoryPoolIndex		  = UINT32_MAX;
+	uint32					  IndiceMemoryPoolIndex		  = UINT32_MAX;
+	uint32					  InstanceMemoryPoolIndex	  = UINT32_MAX;
+	uint32					  MeshPropertiesIndex		  = UINT32_MAX;
+	VkGuid					  MaterialId;
+	int						  MeshLayer;
+	bool					  IsMaterialDirty			  = true;
+};
+
+struct SkeletonComponent
+{
+	uint32		 ModelId			   = UINT32_MAX;
+	uint32		 RootNodeIndex		   = UINT32_MAX;
+	uint32		 BoneCount			   = UINT32_MAX;
+	uint32		 BoneStartIndex		   = UINT32_MAX;
+	uint32		 CurrentAnimationIndex = 0;
+	float		 AnimationTime		   = 0.0f;
+	float		 PlaySpeed			   = 0.0f;
+	Vector<Node> NodeList;
+	Vector<mat4> FinalBoneTransformList;
+	bool		 Playing			   = false;
+	//	const tg3_skin* skins;          uint32_t skins_count;
 };
 
 struct MeshAssetData
@@ -145,6 +135,27 @@ struct MeshBoneWeights
 	ivec4					  BoneID					  = ivec4(0);
 	vec4					  BoneWeights				  = vec4(0.0f);
 	mat4					  BoneTransform				  = mat4(0.0f);
+};
+
+struct Scene
+{
+	//	const tg3_light* lights;         uint32_t lights_count;
+	//	const tg3_audio_emitter* audio_emitters; uint32_t audio_emitters_count;
+	//	const tg3_audio_source* audio_sources;  uint32_t audio_sources_count;
+	//	const tg3_camera* cameras;        uint32_t cameras_count;
+
+	//	const tg3_accessor* accessors;      uint32_t accessors_count;
+	//	const tg3_animation* animations;     uint32_t animations_count;
+	//	const tg3_material* materials;      uint32_t materials_count;
+	//	const tg3_mesh* meshes;         uint32_t meshes_count;
+	//	const tg3_node* nodes;          uint32_t nodes_count;
+	//	const tg3_texture* textures;       uint32_t textures_count;
+	//	const tg3_image* images;         uint32_t images_count;
+	//	const tg3_skin* skins;          uint32_t skins_count;
+	//	const tg3_sampler* samplers;       uint32_t samplers_count;
+	//	const tg3_scene* scenes;         uint32_t scenes_count;
+	//	const tg3_file* files;          uint32_t files_count;
+	//	const int32_t* thumbnails;     uint32_t thumbnails_count;
 };
 
 class ENGINE_DLL_EXPORT MeshSystem
@@ -185,6 +196,10 @@ private:
 	uint32											GetNextMeshId();
 	uint32											GetNextModelId();
 	uint64											HashAssetKey(std::string_view key);
+	//void											UpdateGameObjectTransform(Transform2DComponent* transform);
+	//void											UpdateGameObjectTransform(Transform3DComponent* transform);
+	//void											UpdateModelTransform(Model* model, const mat4& parentMatrix);
+	//void											UpdateNodeTransform(Node* node, const mat4& parentMatrix);
 
 public:
 	Vector<Model>									ModelList;

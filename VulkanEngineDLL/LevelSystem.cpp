@@ -20,6 +20,7 @@ void LevelSystem::LoadLevel(const char* levelPath)
     cameraSystem.CreateCamera(CameraTypeEnum::kPixelPerfectOrthographicCam, vec2((float)vulkan.RenderPassResolution().x, (float)vulkan.RenderPassResolution().y), vec2(0.0f, 0.0f));
     PerspectiveCamera = std::make_shared<Camera>(Camera_PerspectiveCamera(vec2((float)vulkan.RenderPassResolution().x, (float)vulkan.RenderPassResolution().y), vec3(0.0f, 0.0f, 0.0f)));
 
+    meshSystem.CreateModel("asdfa");
     nlohmann::json json = fileSystem.LoadJsonFile(levelPath);
 
     LoadSkyBox(json["SkyBox"]);
