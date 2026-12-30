@@ -73,9 +73,8 @@ struct GltfNode
 
 struct GltfVertexAttribute {
     enum class Type { Scalar, Vec2, Vec3, Vec4 };
-    enum class ComponentType { Float, Int8, Uint8, Int16, Uint16, Int32, Uint32 };
     Type type;
-    ComponentType componentType;
+    GltfComponentTypeEnum componentType;
     uint32_t count;
     uint32_t byteStride;
     Vector<byte> data;
@@ -101,7 +100,9 @@ struct GltfTexture
 
 struct GltfAnimation
 {
-
+    String AnimationName;
+    GltfTransform AnimationTransform;
+    Vector<float> AnimationWeights;
 };
 
 struct GltfSkin
@@ -184,8 +185,9 @@ private:
     Quaternion                  CalcNodeRotation(const tg3_node* node);
     vec3                        CalcNodeScale(const tg3_node* node);
 
-    GltfMesh                    LoadMesh(const tg3_model* tg3Model, const tg3_node* node, const tg3_mesh* mesh, uint32 nodeIndex);
+    GltfMesh                    LoadMesh(const tg3_model* tg3Model, const tg3_node* node, uint32 nodeIndex);
     GltfPrimitive               LoadPrimitive(const tg3_model* tg3Model, const tg3_mesh* tg3Mesh, uint32 primitiveId);
+    GltfAnimation               LoadAnimation(const tg3_model* tg3Model, uint32 index);
     GltfVertexAttribute         DecodeVertexAttribute(const tg3_model& model, const tg3_accessor& accessor, const tg3_buffer_view& bufferView, const tg3_buffer& buffer);
     GltfIndexBuffer             DecodeIndices(const tg3_model& model, int indexAccessorIdx);
     GltfVertexAttributeTypeEnum VertexAttributeMap(const char* name, uint32 length);

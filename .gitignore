@@ -91,7 +91,6 @@ artifacts/
 *.bin
 *.lxo
 *.wav
-*.blend
 *.md
 *.xcf
 *.max

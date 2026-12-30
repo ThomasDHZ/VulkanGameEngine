@@ -89,8 +89,13 @@ void GltfLoaderSystem::LoadNode(GltfModel& outModel, tg3_model* tg3Model, const 
 
     if (node->mesh >= 0)
     {
-        outModel.MeshList.emplace_back(LoadMesh(tg3Model, node, &tg3Model->meshes[node->mesh], nodeIndex));
-     
+        gltfNode.MeshIndex = outModel.MeshList.size();
+        outModel.MeshList.emplace_back(LoadMesh(tg3Model, node, nodeIndex));
+    }
+
+    for (int x = 0; x < tg3Model->animations_count; x++)
+    {
+        LoadAnimation(tg3Model, x);
     }
 
     for (int x = 0; x < node->children_count; x++)
@@ -100,23 +105,24 @@ void GltfLoaderSystem::LoadNode(GltfModel& outModel, tg3_model* tg3Model, const 
     outModel.NodeList.emplace_back(gltfNode);
 }
 
-GltfMesh GltfLoaderSystem::LoadMesh(const tg3_model* tg3Model, const tg3_node* node, const tg3_mesh* mesh, uint32 nodeIndex)
+GltfMesh GltfLoaderSystem::LoadMesh(const tg3_model* tg3Model, const tg3_node* node, uint32 nodeIndex)
 {
     Vector<GltfPrimitive> gltfPrimitive;
+    const tg3_mesh& mesh = tg3Model->meshes[node->mesh];
     for (uint32 x = 0; x < tg3Model->meshes[node->mesh].primitives_count; x++)
     {
         gltfPrimitive.emplace_back(LoadPrimitive(tg3Model, &tg3Model->meshes[node->mesh], x));
     }
 
     Vector<float> weightList;
-    if (mesh->weights_count > 0)
+    if (mesh.weights_count > 0)
     {
-        weightList.assign(mesh->weights, mesh->weights + mesh->weights_count);
+        weightList.assign(mesh.weights, mesh.weights + mesh.weights_count);
     }
 
     return GltfMesh
     {
-        .MeshName = String(mesh->name.data, mesh->name.len),
+        .MeshName = String(mesh.name.data, mesh.name.len),
         .NodeIndex = nodeIndex,
         .PrimitiveList = gltfPrimitive,
         .DefaultWeightList = weightList
@@ -142,11 +148,23 @@ GltfPrimitive GltfLoaderSystem::LoadPrimitive(const tg3_model* tg3Model, const t
 
     return GltfPrimitive
     {
-           .VertexAttributeList = VertexAttributes, 
-           .VertexIndices = DecodeIndices(*tg3Model, gltfPrimitive.indices),
-           .VertexMode = static_cast<GltfVertexModeEnum>(gltfPrimitive.mode),
-           .MaterialIndex = static_cast<uint32>(gltfPrimitive.material)
+        .VertexAttributeList = VertexAttributes, 
+        .VertexIndices = DecodeIndices(*tg3Model, gltfPrimitive.indices),
+        .VertexMode = static_cast<GltfVertexModeEnum>(gltfPrimitive.mode),
+        .MaterialIndex = static_cast<uint32>(gltfPrimitive.material)
     };
+}
+
+GltfAnimation GltfLoaderSystem::LoadAnimation(const tg3_model* tg3Model, uint32 index)
+{
+    const tg3_animation animation = tg3Model->animations[index];
+
+    Span animationChannel = Span(animation.channels, animation.channels_count);
+    return GltfAnimation();
+    //{
+    //    .AnimationName = String(animation.name.data, animation.name.len),
+    //    .AnimationTransform = animation.
+    //};
 }
 
 GltfIndexBuffer GltfLoaderSystem::DecodeIndices(const tg3_model& model, int indexAccessorIdx)
@@ -196,70 +214,130 @@ GltfVertexAttributeTypeEnum GltfLoaderSystem::VertexAttributeMap(const char* nam
     if (length == 9 && memcmp(name, "WEIGHTS_0", 9) == 0)    return gltfVertexAttributeWeights0;
     return gltfVertexAttributeUnknown;
 }
+
 GltfVertexAttribute GltfLoaderSystem::DecodeVertexAttribute(const tg3_model& model, const tg3_accessor& accessor, const tg3_buffer_view& bufferView, const tg3_buffer& buffer)
 {
-    GltfVertexAttribute attr;
-    attr.type = (accessor.type == TG3_TYPE_SCALAR ? GltfVertexAttribute::Type::Scalar :
-        accessor.type == TG3_TYPE_VEC2 ? GltfVertexAttribute::Type::Vec2 :
-        accessor.type == TG3_TYPE_VEC3 ? GltfVertexAttribute::Type::Vec3 : GltfVertexAttribute::Type::Vec4);
-
     int numComp = (accessor.type == TG3_TYPE_SCALAR ? 1 :
         accessor.type == TG3_TYPE_VEC2 ? 2 :
         accessor.type == TG3_TYPE_VEC3 ? 3 : 4);
-    attr.count = accessor.count;
-    attr.data.resize(accessor.count * numComp);
 
-    auto* src = buffer.data.data + bufferView.byte_offset + accessor.byte_offset;
-    if (accessor.component_type == TG3_COMPONENT_TYPE_FLOAT)
+    GltfVertexAttribute vertexAttribute;
+    vertexAttribute.type = (accessor.type == TG3_TYPE_SCALAR ? GltfVertexAttribute::Type::Scalar :
+                            accessor.type == TG3_TYPE_VEC2 ? GltfVertexAttribute::Type::Vec2 :
+                            accessor.type == TG3_TYPE_VEC3 ? GltfVertexAttribute::Type::Vec3 : GltfVertexAttribute::Type::Vec4);
+    vertexAttribute.count = accessor.count;
+    vertexAttribute.data.resize(accessor.count * numComp);
+    vertexAttribute.componentType = static_cast<GltfComponentTypeEnum>(accessor.component_type);
+    vertexAttribute.byteStride = bufferView.byte_stride;
+
+    const byte* src = buffer.data.data + bufferView.byte_offset + accessor.byte_offset;
+    if (vertexAttribute.byteStride == 0)
     {
-        std::copy_n(reinterpret_cast<const float*>(src), attr.data.size(), attr.data.begin());
+        if (accessor.component_type == TG3_COMPONENT_TYPE_FLOAT)
+        {
+            std::copy_n(reinterpret_cast<const float*>(src), vertexAttribute.data.size(), vertexAttribute.data.begin());
+        }
+        else
+        {
+            for (uint32 x = 0; x < accessor.count * numComp; ++x)
+            {
+                float value = 0;
+                switch (accessor.component_type)
+                {
+                    case TG3_COMPONENT_TYPE_BYTE:
+                    {
+                        value = reinterpret_cast<const int8*>(src)[x];
+                        if (accessor.normalized) value /= INT8_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_UNSIGNED_BYTE:
+                    {
+                        value = reinterpret_cast<const uint8*>(src)[x];
+                        if (accessor.normalized) value /= UINT8_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_SHORT:
+                    {
+                        value = reinterpret_cast<const int16*>(src)[x];
+                        if (accessor.normalized) value /= INT16_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_UNSIGNED_SHORT:
+                    {
+                        value = reinterpret_cast<const uint16*>(src)[x];
+                        if (accessor.normalized) value /= UINT16_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_INT:
+                    {
+                        value = static_cast<float>(reinterpret_cast<const int32*>(src)[x]);
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_UNSIGNED_INT:
+                    {
+                        value = static_cast<float>(reinterpret_cast<const uint32*>(src)[x]);
+                        break;
+                    }
+                }
+                vertexAttribute.data[x] = value;
+            }
+        }
     }
     else
     {
-        for (uint32 x = 0; x < accessor.count * numComp; ++x)
+        for (uint32 x = 0; x < accessor.count; ++x)
         {
-            float value = 0;
-            switch (accessor.component_type)
+            const uint8_t* elem = src + x * vertexAttribute.byteStride;
+            for (int y = 0; y < numComp; ++y)
             {
-                case TG3_COMPONENT_TYPE_BYTE:
+                float value = 0;
+                switch (accessor.component_type)
                 {
-                    value = reinterpret_cast<const int8*>(src)[x];
-                    if (accessor.normalized) value /= INT8_MAX;
-                    break;
+                    case TG3_COMPONENT_TYPE_FLOAT:
+                    {
+                        value = reinterpret_cast<const float*>(elem)[y];
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_BYTE:
+                    {
+                        value = reinterpret_cast<const int8*>(elem)[y];
+                        if (accessor.normalized) value /= INT8_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_UNSIGNED_BYTE:
+                    {
+                        value = reinterpret_cast<const uint8*>(elem)[y];
+                        if (accessor.normalized) value /= UINT8_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_SHORT:
+                    {
+                        value = reinterpret_cast<const int16*>(elem)[y];
+                        if (accessor.normalized) value /= INT16_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_UNSIGNED_SHORT:
+                    {
+                        value = reinterpret_cast<const uint16*>(elem)[y];
+                        if (accessor.normalized) value /= UINT16_MAX;
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_INT:
+                    {
+                        value = static_cast<float>(reinterpret_cast<const int32*>(elem)[y]);
+                        break;
+                    }
+                    case TG3_COMPONENT_TYPE_UNSIGNED_INT:
+                    {
+                        value = static_cast<float>(reinterpret_cast<const uint32*>(elem)[y]);
+                        break;
+                    }
                 }
-                case TG3_COMPONENT_TYPE_UNSIGNED_BYTE:
-                {
-                    value = reinterpret_cast<const uint8*>(src)[x];
-                    if (accessor.normalized) value /= UINT8_MAX;
-                    break;
-                }
-                case TG3_COMPONENT_TYPE_SHORT:
-                {
-                    value = reinterpret_cast<const int16*>(src)[x];
-                    if (accessor.normalized) value /= INT16_MAX;
-                    break;
-                }
-                case TG3_COMPONENT_TYPE_UNSIGNED_SHORT:
-                {
-                    value = reinterpret_cast<const uint16*>(src)[x];
-                    if (accessor.normalized) value /= UINT16_MAX;
-                    break;
-                }
-                case TG3_COMPONENT_TYPE_INT:
-                {
-                    value = static_cast<float>(reinterpret_cast<const int32*>(src)[x]);
-                    break;
-                }
-                case TG3_COMPONENT_TYPE_UNSIGNED_INT:
-                {
-                    value = static_cast<float>(reinterpret_cast<const uint32*>(src)[x]);
-                    break;
-                }
+                vertexAttribute.data[x * numComp + y] = value;
             }
-            attr.data[x] = value;
         }
-        return attr;
     }
+    return vertexAttribute;
 }
 //const tg3_scene* GltfLoaderSystem::GetScene(GltfModelId modelIndex) const
 //{
