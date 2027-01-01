@@ -164,6 +164,30 @@ struct GltfModel
     Vector<GltfAudio>     SoundList;
 };
 
+enum class GltfAnimPath { Translation, Rotation, Scale, Weights };
+enum class GltfInterpolation { Linear, Step, CubicSpline };
+
+struct GltfAnimationChannel
+{
+    GltfAnimPath    path;
+    uint32          targetNode;
+    uint32          samplerIndex;
+};
+
+struct GltfAnimationSampler
+{
+    GltfInterpolation interpolation;
+    Vector<float>     input;    // timestamps (seconds), count = keyframes
+    Vector<float>     output;   // values, count = keyframes * numComp (or *3 for CUBICSPLINE)
+};
+
+//struct GltfAnimation
+//{
+//    String              AnimationName;
+//    Vector<GltfAnimationChannel> Channels;
+//    Vector<GltfAnimationSampler>  Samplers;
+//};
+
 typedef uint32 GltfSceneId;
 typedef uint32 GltfModelId;
 typedef uint32 GltfMeshId;
